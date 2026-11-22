@@ -1,0 +1,912 @@
+{
+  "source": {
+    "page": "Data - Hackathon Olomouckého kraje",
+    "url": "https://hackathon.upol.cz/data/",
+    "file": "Data - Hackathon Olomouckého kraje.html",
+    "extracted": "2026-11-20"
+  },
+  "count": 35,
+  "filters": {
+    "uroven": {
+      "Snadný start": "start",
+      "Pokročilí / GIS": "pokrocile"
+    },
+    "tema": {
+      "Doprava a parkování": "doprava",
+      "Počasí a klima": "klima",
+      "Lidé a společnost": "lide",
+      "Město a infrastruktura": "mesto",
+      "Mapové podklady": "mapy",
+      "Energie a udržitelnost": "energie"
+    },
+    "poskytovatel": {
+      "EnCLOD": "enclod",
+      "Univerzita Palackého": "upol",
+      "Město Olomouc": "smol",
+      "Olomoucký kraj": "ok",
+      "FN Olomouc": "fnol",
+      "Pocitové mapování": "pocit",
+      "Telraam": "telraam",
+      "Ministerstvo vnitra ČR": "mv",
+      "Vodafone × KGI UP": "vodafone"
+    },
+    "typ": {
+      "Tabulka": "tabulka",
+      "Prostorová data": "prostor",
+      "Dashboard / API": "dashboard",
+      "Dokument": "dokument",
+      "Datový portál": "portal"
+    }
+  },
+  "datasets": [
+    {
+      "id": 1,
+      "title": "EnCLOD senzorická síť města Olomouc",
+      "description": "Datový portál (CITIQ) – přehled a přístup k datům ze senzorické sítě města.",
+      "url": "https://doprava.digital/d/df1d3519-ca97-4a4b-9086-7330f6629e4f/landing-page?orgId=1",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Počasí a klima",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "klima",
+        "doprava"
+      ],
+      "data_type": "Dashboard / API",
+      "data_type_slug": "dashboard",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 2,
+      "title": "Tepelné ostrovy a parkoviště",
+      "description": "Přístup k datům o tepelných ostrovech a parkování přes dokumentaci portálu CITIQ.",
+      "url": "https://iot.citiq.cloud/portal/docs/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Počasí a klima",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "klima",
+        "doprava"
+      ],
+      "data_type": "Dashboard / API",
+      "data_type_slug": "dashboard",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 3,
+      "title": "Mikrozóny Olomouce – agregované ukazatele",
+      "description": "61 mikrozón Olomouce s desítkami ukazatelů: obyvatelé podle věku, denní a noční populace, domy a byty (RÚIAN, Sčítání 2021), služby (lékaři, lékárny, školy, školky, pošty, knihovny), firmy, zeleň a lesy, povrchová teplota, chodníky, cyklostezky, parkovací místa, lampy, délky inženýrských sítí a vazba na dopravní profily a klimatické body senzorové sítě. Vrstvy v1, v1_2 a nejnovější v2. Ke stažení na stránce položky v ArcGIS Online (CSV, Excel, Shapefile, GeoJSON, KML, File GDB) nebo přes REST API.",
+      "url": "https://www.arcgis.com/home/item.html?id=2e8b95151fd04363ad3df2a31062fc44",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Město a infrastruktura",
+        "Lidé a společnost",
+        "Počasí a klima"
+      ],
+      "theme_slugs": [
+        "mesto",
+        "lide",
+        "klima"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "CSV",
+        "Excel",
+        "SHP",
+        "GeoJSON",
+        "KML",
+        "FileGDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 4,
+      "title": "Meteorologická data senzorové sítě",
+      "description": "Tlak vzduchu, relativní vlhkost, směr a rychlost větru, teplota vzduchu a půdy v několika hloubkách.",
+      "url": "https://olomouc.digital/data-aplikace/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Počasí a klima"
+      ],
+      "theme_slugs": [
+        "klima"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 5,
+      "title": "Obsazenost parkovacích ploch",
+      "description": "Kapacita a obsazenost, denní a měsíční vjezdy a výjezdy, obsazenost po hodinách na 8 parkovištích.",
+      "url": "https://olomouc.digital/data-aplikace/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 6,
+      "title": "Počty průjezdů dopravními profily",
+      "description": "Denní a hodinová intenzita po pruzích, 15minutový detail, kategorie vozidel a rychlostní pásma, zhruba 30 profilů.",
+      "url": "https://olomouc.digital/data-aplikace/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 7,
+      "title": "Základní ukazatele za mikrozóny",
+      "description": "Asi 30 statických ukazatelů za každou mikrozónu: obyvatelstvo, vybavenost, délky komunikací a sítí, zeleň.",
+      "url": "https://olomouc.digital/data-aplikace/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Město a infrastruktura",
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "mesto",
+        "lide"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 8,
+      "title": "CITIQ IoT portál – dokumentace",
+      "description": "Dokumentace portálu CITIQ pro přístup k datům ze senzorů – podklad pro práci s daty přes rozhraní.",
+      "url": "https://iot.citiq.cloud/portal/docs/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Počasí a klima",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "klima",
+        "doprava"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 9,
+      "title": "Dopravní senzory Olomouc – 15minutová data (balíček ke stažení)",
+      "description": "Data z klasifikačních magnetometrů CITIQ na olomouckých silnicích po jednotlivých senzorech a pruzích v 15minutovém kroku (a souhrnně po hodinách): intenzita vozidel, hlavní směr a protisměr, délkové a rychlostní kategorie. Data každého senzoru začínají dnem instalace. Součástí je GeoJSON s polohou senzorů a vazbou na mikrozóny, metadata a návod s ukázkou v Pythonu. Spolehlivé třídění do kategorií mají jen kalibrované senzory (seznam v digitálním dvojčeti). ZIP 30 MB.",
+      "url": "https://drive.google.com/file/d/1LpWseVpjV87LKWYda9GyxdXIl40FwuAc/view?usp=sharing",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [
+        "CSV",
+        "GeoJSON",
+        "JSON",
+        "ZIP"
+      ],
+      "time_coverage": "2026",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 10,
+      "title": "Meteostanice Olomouc – teploty 2025–2026 (balíček ke stažení)",
+      "description": "Kalibrovaná a vyčištěná teplota vzduchu z 10 městských meteostanic CITIQ (např. Flora, Smetanovy sady, Nám. Republiky, Tržnice, PřF UP) v 15minutovém kroku od června 2025 do listopadu 2026 – souhrnný CSV i soubory po stanicích a měsících. Období údržby a demontáže jsou vyřazená a popsaná v souboru invalid_periods.json. Součástí je návod s ukázkou v Pythonu. ZIP 7 MB.",
+      "url": "https://drive.google.com/file/d/1qdliOGMR1jQQ4a03dtSYf0Jo1c-d6CIJ/view?usp=sharing",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Počasí a klima"
+      ],
+      "theme_slugs": [
+        "klima"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [
+        "CSV",
+        "JSON",
+        "ZIP"
+      ],
+      "time_coverage": "2025–2026",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 11,
+      "title": "Digitální dvojče Olomouce – mapa senzorické sítě",
+      "description": "Interaktivní mapa senzorické sítě CITIQ v Olomouci – dopravní senzory, meteostanice a detektory námrazy. V pohledu dopravních toků je seznam kalibrovaných dopravních senzorů, u ostatních není zaručená správnost třídění vozidel.",
+      "url": "https://digital-twin-olomouc.ai.studio/",
+      "provider": "EnCLOD",
+      "provider_slug": "enclod",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování",
+        "Počasí a klima",
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "doprava",
+        "klima",
+        "mesto"
+      ],
+      "data_type": "Dashboard / API",
+      "data_type_slug": "dashboard",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 12,
+      "title": "OpenStreetMap – základní topografická data (2023)",
+      "description": "Silnice, železnice, správní hranice, lesy a zajímavá místa.",
+      "url": "https://download.geofabrik.de/europe.html",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Mapové podklady"
+      ],
+      "theme_slugs": [
+        "mapy"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "SHP",
+        "FileGDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 13,
+      "title": "Zahraniční studenti v českých programech UP (2024)",
+      "description": "Počty zahraničních studentů ve studijních programech vyučovaných česky.",
+      "url": "https://docs.google.com/spreadsheets/d/1hreORnxzBoxitxeLe9vs1R9RubUorFab/edit?usp=drive_link&ouid=112558220386519013353&rtpof=true&sd=true",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "lide"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 14,
+      "title": "Open Transport Map – navigační data (2023)",
+      "description": "Silniční síť připravená pro routování a analýzu dostupnosti.",
+      "url": "https://opentransportmap.info/download/",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Mapové podklady",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "mapy",
+        "doprava"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "SHP",
+        "FileGDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 15,
+      "title": "Cyklotrasy",
+      "description": "Cyklotrasy v Olomouci.",
+      "url": "https://drive.google.com/drive/folders/1ydLadkPsboPwtShVrP6ZUp5gBmJDdS3O?usp=drive_link",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 16,
+      "title": "Počty studentů UP (2022)",
+      "description": "Počty studentů podle pracovišť.",
+      "url": "https://drive.google.com/drive/folders/1ItkOpHCp25I6J6ViKAQCQNZPVLW-3tn_?usp=drive_link",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "lide"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 17,
+      "title": "Pracoviště UP (2023)",
+      "description": "Názvy pracovišť univerzity, souřadnice a adresy.",
+      "url": "https://drive.google.com/drive/folders/1_GAGlSFYhhtd-gdIP_p_fR_SEW9pk0Cn?usp=drive_link",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "mesto"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 18,
+      "title": "Spotřeba energií UP (2023)",
+      "description": "Spotřeba a náklady na plyn, teplo, vodu a elektřinu podle budov.",
+      "url": "https://drive.google.com/drive/folders/1faiQn97tuGtG7rn-XDlvLLbYSO6EyuUQ?usp=drive_link",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Energie a udržitelnost"
+      ],
+      "theme_slugs": [
+        "energie"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [],
+      "time_coverage": "2021–2023",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 19,
+      "title": "Report udržitelného rozvoje UP 2023",
+      "description": "Výroční zpráva univerzity o udržitelném rozvoji – text i tabulky.",
+      "url": "https://udrzitelna.upol.cz/files/cm/Udrzitelna_univerzita/Report_udrzitelneho_rozvoje_UP_2023.pdf",
+      "provider": "Univerzita Palackého",
+      "provider_slug": "upol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Energie a udržitelnost"
+      ],
+      "theme_slugs": [
+        "energie"
+      ],
+      "data_type": "Dokument",
+      "data_type_slug": "dokument",
+      "formats": [
+        "PDF"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 20,
+      "title": "Cyklostezky Olomouc – trasy",
+      "description": "Liniová vrstva cyklostezek ve městě.",
+      "url": "https://opendata.olomouc.eu/",
+      "provider": "Město Olomouc",
+      "provider_slug": "smol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "CSV",
+        "KML",
+        "SHP",
+        "GeoJSON",
+        "GDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 21,
+      "title": "Cyklostezky Olomouc – stojany na kola",
+      "description": "Bodová vrstva umístění stojanů na kola.",
+      "url": "https://opendata.olomouc.eu/",
+      "provider": "Město Olomouc",
+      "provider_slug": "smol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "CSV",
+        "KML",
+        "SHP",
+        "GeoJSON",
+        "GDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 22,
+      "title": "Brownfieldy Olomouc",
+      "description": "Polygonová vrstva brownfieldů s názvy, popisem a výměrou.",
+      "url": "https://opendata.olomouc.eu/",
+      "provider": "Město Olomouc",
+      "provider_slug": "smol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "mesto"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "CSV",
+        "KML",
+        "SHP",
+        "GeoJSON",
+        "GDB"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 23,
+      "title": "Cenová mapa 2006–2023",
+      "description": "Cenová mapa stavebních pozemků podle oceňovacích předpisů.",
+      "url": "https://opendata.olomouc.eu/",
+      "provider": "Město Olomouc",
+      "provider_slug": "smol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "mesto"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "CSV",
+        "KML",
+        "SHP",
+        "GeoJSON",
+        "GDB"
+      ],
+      "time_coverage": "2006–2023",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 24,
+      "title": "Otevřená data ze senzorů města Olomouce (portál Invipo)",
+      "description": "Otevřený datový portál města s daty ze senzorů v Olomouci: dopravní detektory (obsazenost, zatížení, agregovaná data) a historie meteorologických měření. Data jsou dostupná přes API ve formátu JSON a odpovídají standardům Národního katalogu otevřených dat.",
+      "url": "https://data-ol.invipo.partners/",
+      "provider": "Město Olomouc",
+      "provider_slug": "smol",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování",
+        "Počasí a klima"
+      ],
+      "theme_slugs": [
+        "doprava",
+        "klima"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [
+        "API JSON"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 25,
+      "title": "Portál otevřených dat Olomouckého kraje",
+      "description": "Katalog krajských dat – hlavně školy a vzdělávací zařízení, plány rozvoje kraje, plán zimní údržby silnic.",
+      "url": "https://www.dataok.cz/",
+      "provider": "Olomoucký kraj",
+      "provider_slug": "ok",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Město a infrastruktura",
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "mesto",
+        "lide"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 26,
+      "title": "Senzorická data (Olomoucký kraj × EnCLOD)",
+      "description": "Počasí, intenzity dopravy a profily, meteostanice a parkovací zóny v Olomouci.",
+      "url": "https://www.dataok.cz/search?collection=dataset&sort=Date%20Created%7Ccreated%7Cdesc&tags=ENCLOD",
+      "provider": "Olomoucký kraj",
+      "provider_slug": "ok",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Počasí a klima",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "klima",
+        "doprava"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 27,
+      "title": "Dostupnost veřejné infrastruktury",
+      "description": "Sociální služby, pošty, školy a zdravotnická zařízení se zónami dostupnosti autem nebo pěšky (čas, vzdálenost).",
+      "url": "https://drive.google.com/drive/folders/1NHTDq4391MfdcCbvN9pGcPOgDyj6FRGF?usp=sharing",
+      "provider": "Olomoucký kraj",
+      "provider_slug": "ok",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Město a infrastruktura",
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "mesto",
+        "doprava"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "SHP",
+        "GeoJSON"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 28,
+      "title": "ČSÚ – demografie obcí Olomouckého kraje",
+      "description": "Obyvatelstvo, narození, úmrtí, přirozený a migrační přírůstek, sňatky a rozvody za obce a okresy.",
+      "url": "https://drive.google.com/file/d/1iBjXTw_s6M5ADFbHjJ6ZfQJ07ansdu8R/view?usp=sharing",
+      "provider": "Olomoucký kraj",
+      "provider_slug": "ok",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "lide"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [
+        "XLSX"
+      ],
+      "time_coverage": "1971–2022",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 29,
+      "title": "Pohyb vozidel v areálu FN Olomouc",
+      "description": "Anonymizované vjezdy a výjezdy vozidel s dnem, místem, typem vozidla a GPS. K analýze dopravy, špiček a optimalizaci parkování. Součástí je legenda a mapa areálu.",
+      "url": "https://drive.google.com/drive/folders/1OecLfG-UyxkymMd-g98GN0gSVjV0xucD?usp=drive_link",
+      "provider": "FN Olomouc",
+      "provider_slug": "fnol",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Tabulka",
+      "data_type_slug": "tabulka",
+      "formats": [
+        "XLS"
+      ],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 30,
+      "title": "Pocitové mapování města Olomouce",
+      "description": "Mapy vnímání: teplota, bezpečná cesta, cyklistická infrastruktura, protipovodňová ochrana, mapa strachu a celková mapa pocitů.",
+      "url": "https://drive.google.com/drive/folders/1KOO1qDsLyiD1GQR376Gc2xfeijFLI0Xd?usp=sharing",
+      "provider": "Pocitové mapování",
+      "provider_slug": "pocit",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Lidé a společnost",
+        "Počasí a klima",
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "lide",
+        "klima",
+        "mesto"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 31,
+      "title": "Portál pocitového mapování Olomouce",
+      "description": "Webový portál statutárního města Olomouce k pocitovému mapování – mapy a výsledky vnímání města jeho obyvateli.",
+      "url": "https://pocitove-mapovani-olomouce-smol.hub.arcgis.com/",
+      "provider": "Pocitové mapování",
+      "provider_slug": "pocit",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Lidé a společnost",
+        "Město a infrastruktura"
+      ],
+      "theme_slugs": [
+        "lide",
+        "mesto"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 32,
+      "title": "Telraam – napojení přes API a telraam.net",
+      "description": "Hodinové počty z tří olomouckých senzorů Telraam jsou veřejné na telraam.net a dostupné přes otevřené API. Odkaz vede na dokumentaci API – ukázka napojení, kterou jsme použili u dashboardu mobility.",
+      "url": "https://telraam-api.net/",
+      "provider": "Telraam",
+      "provider_slug": "telraam",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Dashboard / API",
+      "data_type_slug": "dashboard",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 33,
+      "title": "Telraam – tři senzory v Olomouci (dashboard mobility)",
+      "description": "Počty chodců, cyklistů, aut a větších vozidel v obou směrech ulice ze tří senzorů (Pevnost poznání a hlavní budova PřF UP). Dashboard umí zobrazit data jako tabulku. V noci senzory druhy vozidel nerozliší, takže počty po setmění jsou téměř nulové.",
+      "url": "https://olomouc.digital/mobilita",
+      "provider": "Telraam",
+      "provider_slug": "telraam",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování"
+      ],
+      "theme_slugs": [
+        "doprava"
+      ],
+      "data_type": "Dashboard / API",
+      "data_type_slug": "dashboard",
+      "formats": [],
+      "time_coverage": null,
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 34,
+      "title": "Portál geolokačních mobilních dat (Kam dojíždíme)",
+      "description": "Anonymizovaná a agregovaná data o pohybu lidí v ČR ze signalizace mobilních sítí všech tří operátorů, na úrovni obcí: počty obyvatel a dojíždějících, matice cest mezi obcemi a hodinová přítomnost lidí. Čtyři 28denní měření (podzim 2021, jaro 2022, léto 2022, zima 2022/23). Statické soubory, zejména CSV.",
+      "url": "https://www.kamdojizdime.cz/portal-geolokacnich-dat",
+      "provider": "Ministerstvo vnitra ČR",
+      "provider_slug": "mv",
+      "level": "Snadný start",
+      "level_slug": "start",
+      "themes": [
+        "Doprava a parkování",
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "doprava",
+        "lide"
+      ],
+      "data_type": "Datový portál",
+      "data_type_slug": "portal",
+      "formats": [
+        "CSV",
+        "Geoprostorové"
+      ],
+      "time_coverage": "2021–2023",
+      "restricted_access": false,
+      "access_note": null
+    },
+    {
+      "id": 35,
+      "title": "Mobilní data Vodafone – Olomoucký kraj (zaheslovaný soubor)",
+      "description": "Agregovaná a anonymizovaná data o pobytu a pohybu uživatelů sítě Vodafone v Olomouckém kraji a do 10 km od jeho hranice (obce a katastry Olomouce): rezidenti, hodinové časové řezy, pohyby mezi územími a dojížďka. Čtyři období po čtyřech týdnech (léto a podzim 2020, léto a podzim 2022), počty SIM karet, ne osob. ArcGIS file geodatabáze, 48 vrstev, S-JTSK. Zdroj: Vodafone Czech Republic a.s., zpracovala Katedra geoinformatiky PřF UP. Soubor je zaheslovaný ZIP.",
+      "url": "https://drive.google.com/file/d/1TEX3wXDddJbtqQztFgY3-xLWfvFi9uk4/view?usp=sharing",
+      "provider": "Vodafone × KGI UP",
+      "provider_slug": "vodafone",
+      "level": "Pokročilí / GIS",
+      "level_slug": "pokrocile",
+      "themes": [
+        "Doprava a parkování",
+        "Lidé a společnost"
+      ],
+      "theme_slugs": [
+        "doprava",
+        "lide"
+      ],
+      "data_type": "Prostorová data",
+      "data_type_slug": "prostor",
+      "formats": [
+        "FileGDB",
+        "ZIP"
+      ],
+      "time_coverage": "2020, 2022",
+      "restricted_access": true,
+      "access_note": "🔒 Pouze pro účastníky – heslo e-mailem"
+    }
+  ]
+}

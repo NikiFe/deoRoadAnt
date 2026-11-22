@@ -1,0 +1,9 @@
+# The AMD card on Windows through DirectML, in one install that keeps torch where DirectML needs it:
+#   pip install -r requirements-directml.txt
+# torch-directml is built for torch 2.4.1; newer kornia (0.9) asks for torch 2.5.1, and plain
+# "pip install deepforest" would then pull a CPU-only torch over it.
+torch-directml==0.2.5.dev240914
+torch==2.4.1
+torchvision==0.19.1
+kornia==0.8.2
+-r requirements.txt

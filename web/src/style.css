@@ -1,0 +1,2543 @@
+/* deoRoadAnt, P2 "Čistý": minimal cards over a full-screen map. Light paper and CAD-model-space dark. */
+
+:root,
+:root[data-theme="light"] {
+  --page: #eef0f2;
+  --card: #ffffff;
+  --ink: #15181c;
+  --muted: #5d6570;
+  --border: #d5d9de;
+  --accent: #1f5fa8;
+  --sel: #ff5b14;
+  --sel-soft: rgba(255, 91, 20, 0.3);
+  --closed: #c8102e;
+  --ai: #5b3fd9;
+  --ai-soft: #efebff;
+  --ai-border: #b7abf5;
+  --ai-text: #3b23a8;
+  --ok: #1f7a4d;
+  --up: #1f7a4d;
+  --down: #b2182b;
+  --s0: #1d5fa6;
+  --s1: #5e9ed3;
+  --s2: #a3a097;
+  --s3: #e7834f;
+  --s4: #b2182b;
+  --more: #d9480f;
+  --less: #1971c2;
+  --usual: #7a8591;
+  /* the replay's traffic per street, quiet to busiest (theme.ts flow) */
+  --flow-0: #cfc5e6;
+  --flow-1: #b09bdd;
+  --flow-2: #8d6bcf;
+  --flow-3: #5f33ae;
+  --flow-4: #370e73;
+  /* fills that carry text: at least 4.5:1 against their label colour */
+  --ai-solid: #5b3fd9;
+  --on-ai-solid: #ffffff;
+  --more-solid: #b83c0b;
+  --on-more-solid: #ffffff;
+  --more-text: #b83c0b;
+  /* "less than usual" as text: the line blue darkened to 4.5:1 on the page grey */
+  --less-text: #1864ab;
+  --shadow: 0 1px 2px rgba(21, 24, 28, 0.06), 0 6px 18px rgba(21, 24, 28, 0.08);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #15181b;
+  --card: #1f2328;
+  --ink: #e8eaed;
+  --muted: #9aa3ac;
+  --border: #363c44;
+  --accent: #6ea8f0;
+  --sel: #ff7a3d;
+  --sel-soft: rgba(255, 122, 61, 0.3);
+  --closed: #ff5a5a;
+  --ai: #8b7bff;
+  --ai-soft: #2e2a4a;
+  --ai-border: #5e52b8;
+  --ai-text: #c9c0ff;
+  --ok: #4cc38a;
+  --up: #4cc38a;
+  --down: #f0544c;
+  --s0: #4c9be8;
+  --s1: #9ccbea;
+  --s2: #7d858f;
+  --s3: #f2a07b;
+  --s4: #f0544c;
+  --more: #ff8a4c;
+  --less: #5aa9f0;
+  --usual: #8b97a3;
+  --flow-0: #3a3550;
+  --flow-1: #5b4c8f;
+  --flow-2: #8a72d4;
+  --flow-3: #b6a1ff;
+  --flow-4: #e4daff;
+  --ai-solid: #6450ea;
+  --on-ai-solid: #ffffff;
+  --more-solid: #ff8a4c;
+  --on-more-solid: #15181c;
+  --more-text: #ff8a4c;
+  --less-text: #5aa9f0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.45 "Source Sans 3", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- layout ---------- */
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /* nothing may poke past the screen edge: on phones and tablets an overhanging menu would
+     otherwise widen the whole page */
+  overflow: clip;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 0;
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.app--split .map-wrap {
+  flex: 0 0 60%;
+}
+
+.map,
+.map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.ov {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ov > * {
+  pointer-events: auto;
+}
+
+.ov-left {
+  top: 14px;
+  left: 14px;
+  width: 360px;
+  max-width: calc(100% - 28px);
+  /* clear of the legend below, one line or two (App.tsx measures it) */
+  bottom: calc(var(--legend-h, 37px) + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ov-right {
+  top: 14px;
+  right: 14px;
+  bottom: 124px; /* clear of the zoom buttons above an open attribution */
+  width: 320px;
+  max-width: calc(100% - 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+
+.ov-right > * {
+  flex: none;
+}
+
+.ov-drawer {
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 420px;
+  max-width: calc(100% - 28px);
+  display: flex;
+}
+
+.ov-legend {
+  left: 14px;
+  bottom: 14px;
+  max-width: calc(100% - 28px - 60px);
+}
+
+.app:has(.ov-drawer) .ov-legend {
+  /* drawer (420 + margins) and the map controls that step aside for it */
+  max-width: calc(100% - 28px - 500px);
+}
+
+/* ---------- header ---------- */
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 3;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.logo-dot {
+  fill: var(--accent);
+}
+
+.brand-name {
+  font-weight: 900;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.search input {
+  width: 270px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.seg {
+  display: flex;
+  gap: 3px;
+  padding: 2px; /* 34 px buttons inside make 38 px, like every header control */
+  border-radius: 9px;
+  background: var(--page);
+}
+
+.seg--end {
+  margin-left: auto;
+}
+
+.seg button {
+  white-space: nowrap;
+  height: 34px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.seg--idle button {
+  color: var(--muted);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.clock {
+  color: var(--muted);
+  white-space: nowrap;
+  /* the same slot for the time and the replay's "záznam: …", so the theme switch never jumps */
+  min-width: 182px;
+  text-align: right;
+}
+
+/* ---------- cards ---------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.icon-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+}
+
+.icon-btn--sm {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.btn:hover {
+  border-color: var(--muted);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn--sm {
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn--danger {
+  border-color: var(--closed);
+  color: var(--closed);
+}
+
+.btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+.btn--ai {
+  flex: none;
+  background: var(--ai-solid);
+  border-color: var(--ai-solid);
+  color: var(--on-ai-solid);
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ai-text);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link--strong {
+  text-decoration: none;
+}
+
+/* road number shield (Czech road sign yellow) */
+.shield {
+  flex: none;
+  padding: 0 7px;
+  background: #f4c21c;
+  color: #1e2124;
+  border: 1.5px solid #1e2124;
+  border-radius: 3px;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ---------- street panel ---------- */
+
+.panel {
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.panel-title h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.panel-sub {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats {
+  display: grid;
+  gap: 8px;
+}
+
+.stats--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stats--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.big {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.mid {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.cap {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.stats--5 .cap {
+  font-size: 11px;
+}
+
+.delta {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: super;
+}
+
+.delta.up {
+  color: var(--up);
+}
+
+.delta.down {
+  color: var(--down);
+}
+
+/* ---------- AI ---------- */
+
+.ai-mark {
+  flex: none;
+  display: inline-block;
+  padding: 1px 8px;
+  background: var(--ai-solid);
+  color: var(--on-ai-solid);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.5;
+  transform: skewX(-12deg);
+}
+
+.ai-mark--small {
+  padding: 0 6px;
+  font-size: 11px;
+  height: 18px;
+  margin-top: 3px;
+}
+
+.ai-box {
+  background: var(--ai-soft);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-q {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ai-text);
+  font-weight: 600;
+}
+
+.ai-text {
+  line-height: 1.75;
+}
+
+.pill {
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--ai-border);
+  background: var(--card);
+}
+
+.chat .pill {
+  background: var(--ai-soft);
+}
+
+.pill sup {
+  color: var(--ai);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.sources {
+  margin: 0;
+  padding: 8px 0 0 18px;
+  border-top: 1px solid var(--ai-border);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+/* a street's profile: a summary, then strengths and weaknesses */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-sum {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.profile-h {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ai-text);
+}
+
+.profile-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-list li {
+  position: relative;
+  padding-left: 16px;
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+/* plus and minus marks in the score colours, drawn so they never read as dashes in the text */
+.profile-list li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+}
+
+.profile-list--pro li::before {
+  content: "+";
+  color: var(--less-text);
+}
+
+.profile-list--con li::before {
+  content: "\2212";
+  color: var(--more-text);
+}
+
+.profile-more {
+  align-self: flex-start;
+  font-size: 13px;
+}
+
+.ai-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ---------- sliders ---------- */
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.slider-label .changed {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.sliders input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 2px 0 6px;
+}
+
+.slider-note {
+  font-size: 13px;
+}
+
+/* ---------- street chip ---------- */
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  max-width: 100%;
+  font-size: 15px;
+  text-align: left;
+}
+
+.chip-open {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- right column ---------- */
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* On short screens the scenario results give way and scroll inside their card, so the closures
+   and the question box below them stay on screen. */
+.ov-right > .impact {
+  flex: 0 1 auto;
+  min-height: 100px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.closures {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.closures .card-head strong {
+  font-size: 16px;
+}
+
+.cl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cl-list--scroll {
+  /* two rows on a short laptop screen, more where the column has room */
+  max-height: clamp(88px, 100vh - 560px, 260px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cl-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+}
+
+button.cl-item:hover {
+  background: var(--page);
+}
+
+.cl-item--scn {
+  padding-right: 0;
+}
+
+.cl-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.draw-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--ai);
+}
+
+/* the AI ask field: a real text field (grey example as placeholder) with a send arrow */
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1.5px solid var(--ai);
+}
+
+.ask:focus-within {
+  box-shadow: var(--shadow), 0 0 0 3px color-mix(in srgb, var(--ai) 22%, transparent);
+}
+
+.ask-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ask-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.ask-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.ask-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--ai-solid);
+  border-radius: 8px;
+  background: var(--ai-solid);
+  color: var(--on-ai-solid);
+}
+
+/* an empty field: the arrow only opens the chat, so it stays quiet */
+.ask:has(.ask-input:placeholder-shown) .ask-send {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+kbd {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font: 600 12px "Source Sans 3", sans-serif;
+}
+
+/* ---------- legend ---------- */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.lg-group {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.lg-group:empty {
+  display: none;
+}
+
+.lg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* the scale row may wrap inside the card wherever the legend is squeezed (a phone, beside the chat) */
+.legend .lg-item:first-child {
+  flex-wrap: wrap;
+  white-space: normal;
+  row-gap: 2px;
+}
+
+.lg-title {
+  font-weight: 700;
+}
+
+.lg-scale {
+  display: flex;
+  height: 8px;
+  width: 100px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.lg-scale span {
+  flex: 1;
+}
+
+.lg-widths {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lg-widths span {
+  width: 12px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+/* the selected street is outlined on the map: two ink lines with the street's own colour between */
+.lg-sel {
+  flex: none;
+  width: 20px;
+  height: 9px;
+  box-sizing: border-box;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.lg-sel--ai {
+  border-color: var(--ai);
+}
+
+/* a closure at city zoom: the white dot in a red ring the map draws */
+.lg-ring {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--closed);
+}
+
+.lg-dash {
+  flex: none;
+  width: 20px;
+  height: 0;
+  border-top: 3px dashed;
+}
+
+/* closures look like a road barrier on the map: red dashes on a white band */
+.lg-dash--closed {
+  height: 6px;
+  border: none;
+  border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--closed) 0 5px, #fff 5px 8px);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.lg-dash--ai {
+  border-color: var(--ai);
+}
+
+/* a restriction (parking, a closed sidewalk): the map's thin muted dashed line */
+.lg-dash--restricted {
+  border-top: 2px dashed var(--closed);
+  opacity: 0.75;
+}
+
+/* today's closures on the scenario map, which the simulation leaves out: as faded as on the map */
+.lg-dash--faded {
+  opacity: 0.4;
+}
+
+:root[data-theme="dark"] .lg-dash--faded {
+  opacity: 0.65;
+}
+
+/* ---------- chat ---------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--card);
+}
+
+.chat--drawer {
+  width: 100%;
+  border: 1.5px solid var(--ai);
+  border-radius: 14px;
+}
+
+.chat--window {
+  flex: 1;
+  min-width: 0;
+  border-left: 1.5px solid var(--ai);
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat--window .chat-head strong {
+  font-size: 17px;
+}
+
+.chat-topics {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.topic {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head-btn {
+  flex: none;
+  margin-left: auto;
+}
+
+.chat-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+  /* a line scrolled past an edge fades out instead of showing as a sliced strip (Chat sets the
+     data attributes while there is more to scroll that way) */
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+}
+
+.chat-body[data-top="1"] {
+  --fade-top: 40px;
+}
+
+.chat-body[data-bottom="1"] {
+  --fade-bottom: 24px;
+}
+
+.chat-empty {
+  font-size: 14px;
+}
+
+.msg--user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  background: var(--page);
+  border-radius: 12px 12px 2px 12px;
+}
+
+.msg--ai {
+  display: flex;
+  gap: 8px;
+}
+
+.msg-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msg--system {
+  font-size: 13px;
+  color: var(--muted);
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.msg-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.msg-engine {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.msg-check {
+  align-self: flex-start;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.chat .sources {
+  border-top-color: var(--border);
+  color: var(--muted);
+}
+
+.draft {
+  border: 1.5px solid var(--ai);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.chat-foot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggest-btn {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ai-border);
+  background: transparent;
+  color: var(--ai-text);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.chat-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input input {
+  flex: 1;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.send-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ai-solid);
+  border-radius: 8px;
+  background: var(--ai-solid);
+  color: var(--on-ai-solid);
+  cursor: pointer;
+}
+
+.send-btn:disabled {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ---------- map chrome ---------- */
+
+.map-tip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: 600 13px/1.35 "Source Sans 3", sans-serif;
+  white-space: pre-line;
+  box-shadow: var(--shadow);
+}
+
+.maplibregl-ctrl-group {
+  background: var(--card) !important;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow) !important;
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.9);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib {
+  background: rgba(31, 35, 40, 0.8);
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+
+/* MapLibre draws its "i" in black: light it up on the dark map */
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+  filter: invert(0.9);
+}
+
+/* the credit in the app's own type, not MapLibre's Helvetica */
+.maplibregl-ctrl-attrib {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+
+/* the credit's "i" is drawn 24 px wide; a finger gets 36 px around it */
+.maplibregl-ctrl-attrib-button::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* the chat drawer takes the right edge; the map's own controls step aside */
+.app--chat .maplibregl-ctrl-bottom-right {
+  right: 448px;
+}
+
+@media (max-width: 900px) {
+  /* the drawer is too wide to share the map with the street chip; the chat header names the street.
+     The same holds when the chat sits under a short strip of map. The legend would wrap to three
+     rows beside the drawer, so it steps aside too. */
+  .app--chat .ov-left,
+  .app--split .ov-left {
+    display: none;
+  }
+}
+
+
+/* MapLibre's divider between + and − is a fixed light grey; it follows the theme here */
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+
+/* where the menu under its button would reach the right-hand cards (below 1400 px), it hangs from the
+   header's right edge over them instead: they are covered whole, not peeking out beside it in fragments */
+@media (max-width: 1400px) {
+  .topbar .demos-anchor {
+    position: static;
+  }
+  .topbar .demos {
+    left: auto;
+    right: 14px;
+  }
+}
+
+/* the chat's size button says what it does at this width: on a phone the chat already fills the
+   screen, so "bigger" means showing the map above it */
+.lbl-narrow {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .lbl-wide {
+    display: none;
+  }
+  .lbl-narrow {
+    display: inline;
+  }
+}
+
+/* ---------- narrower desktops: the header sheds labels before it wraps ---------- */
+
+@media (max-width: 1360px) {
+  /* the replay bar shows its own day and hour, so both clocks can go */
+  .clock {
+    display: none;
+  }
+}
+
+@media (max-width: 1200px) {
+  .topbar {
+    gap: 10px;
+  }
+  .search input {
+    width: 200px;
+  }
+  .replay-label {
+    display: none;
+  }
+  .replay-toggle {
+    padding: 0 9px;
+  }
+  .seg--end {
+    display: none;
+  }
+  .topbar .theme-icon {
+    display: grid;
+  }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 900px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .search {
+    flex: 1 1 120px;
+    min-width: 110px;
+  }
+  .search input {
+    width: 100%;
+  }
+  .clock {
+    display: none;
+  }
+  .ov-right .impact,
+  .ov-right .closures {
+    display: none;
+  }
+  .ov-right {
+    top: auto;
+    bottom: 118px;
+    width: auto;
+    left: auto;
+    overflow: visible;
+  }
+  /* a phone: the field folds into the AI mark, which opens the chat */
+  .ask {
+    padding: 8px 10px;
+  }
+  .ask .ask-input,
+  .ask .ask-send {
+    display: none;
+  }
+  .brand-name {
+    display: none;
+  }
+  .app--split .stage {
+    flex-direction: column;
+  }
+  .app--split .map-wrap {
+    flex-basis: 45%;
+  }
+}
+
+@media (max-width: 600px) {
+  .panel > .sheet-handle {
+    order: -1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: 24px;
+    margin: -10px 0 -6px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+  .sheet-handle span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .ov-left:has(.panel--tall) {
+    max-height: 88%;
+  }
+  /* the perception scale shrinks so the legend's first row fits a phone */
+  .lg-scale {
+    width: 48px;
+  }
+
+  /* fingers, not cursors: controls at least 40 px on a phone (the credit's "i" gets an invisible
+     36 px area around its 24 px circle) */
+  .topbar .seg button {
+    height: 40px;
+  }
+  .map-wrap .maplibregl-ctrl-group button {
+    width: 40px;
+    height: 40px;
+  }
+  .suggest-btn {
+    min-height: 38px;
+  }
+  .panel-head .icon-btn,
+  .chat-head .icon-btn,
+  .replay-row .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  /* the street the chat is about gets its own row instead of shrinking to "Sel…" */
+  .chat-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .chat-topics {
+    order: 10;
+    flex-basis: 100%;
+  }
+  .chat-topics:empty {
+    display: none;
+  }
+  .topbar {
+    padding: 8px 10px;
+  }
+  .brand {
+    order: 0;
+  }
+  .search {
+    order: 1;
+    flex: 1 1 calc(100% - 150px);
+  }
+  .icon-btn--info:not(.theme-icon) {
+    order: 2;
+  }
+  .topbar > .seg:not(.seg--end) {
+    order: 3;
+  }
+  .demos-anchor,
+  .replay-toggle {
+    order: 4;
+  }
+  .topbar .theme-icon {
+    display: grid;
+    order: 2;
+  }
+  /* the demo menu spans the screen under the header instead of hanging off its button */
+  .topbar .demos-anchor {
+    position: static;
+  }
+  /* 8 px from the edges, as the map's cards: it covers them whole */
+  .topbar .demos {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    top: calc(100% + 6px);
+  }
+  .seg--end {
+    display: none;
+  }
+  .replay-label {
+    display: none;
+  }
+  .brand-name {
+    display: none;
+  }
+  .search input {
+    width: 100%;
+  }
+  .seg button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .replay-toggle {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .seg--end {
+    margin-left: 0;
+  }
+  /* the street panel becomes a bottom sheet */
+  .ov-left {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 62%;
+  }
+  .app--panel .ov-legend,
+  .app--panel .ov-right,
+  .app--chat .ov-legend {
+    display: none;
+  }
+  /* a bottom sheet or the chat covers the map corner; pinch zoom replaces the buttons meanwhile */
+  .app--panel .maplibregl-ctrl-bottom-right,
+  .app--chat .maplibregl-ctrl-bottom-right,
+  .app--split .maplibregl-ctrl-bottom-right,
+  .app--replay .maplibregl-ctrl-bottom-right {
+    display: none;
+  }
+  .ov-legend {
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px - 120px);
+  }
+  .legend {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 4px 10px;
+  }
+  .ov-right {
+    right: 8px;
+    bottom: 142px; /* above the 40 px zoom buttons and the credit */
+  }
+  .ov-drawer {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+  }
+  .app .replay {
+    width: 100%;
+  }
+  .replay-row {
+    flex-wrap: wrap;
+  }
+  .replay-slider {
+    order: 5;
+    flex-basis: 100%;
+  }
+  .replay-row .icon-btn {
+    margin-left: auto;
+  }
+  .replay .replay-time {
+    min-width: 0;
+  }
+  .app--replay .ov-right {
+    display: none;
+  }
+  .app--replay .ov-legend {
+    max-width: calc(100% - 16px);
+  }
+  .cap-wide,
+  .lg-opt,
+  .replay-to {
+    display: none;
+  }
+  /* on a phone the map names the three junctions furthest off usual: the bar keeps to the hour */
+  .replay .unusual,
+  .replay .unusual-lead {
+    display: none;
+  }
+}
+
+/* ---------- scenario impact ---------- */
+
+.impact {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The foot of a card that scrolls inside itself: a fade over the last row and a button for the
+   rest. --pad and --gap are the card's padding and flex gap, so the cue adds no space of its own. */
+.more-below {
+  position: sticky;
+  bottom: calc(-1 * var(--pad));
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 44px;
+  /* the margins cancel the cue's own height and the gap before it: it adds nothing to the card's
+     height, so it can never be the reason the card overflows */
+  margin: calc(-1 * (44px + var(--gap))) calc(-1 * var(--pad)) 0;
+  padding-bottom: 6px;
+  background: linear-gradient(to bottom, transparent, var(--card) 70%);
+  pointer-events: none;
+}
+
+.more-below-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.more-below-btn:hover {
+  border-color: var(--muted);
+}
+
+.impact {
+  --pad: 14px;
+  --gap: 8px;
+}
+
+.panel {
+  --pad: 16px;
+  --gap: 12px;
+}
+
+.impact .card-head strong {
+  font-size: 16px;
+}
+
+.seg--small {
+  padding: 2px;
+}
+
+.seg--small button {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+
+.impact-busy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.impact-busy .bar {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 40% 100% no-repeat, var(--page);
+  animation: impact-bar 1.3s ease-in-out infinite;
+}
+
+@keyframes impact-bar {
+  from {
+    background-position: -40% 0, 0 0;
+  }
+  to {
+    background-position: 140% 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-busy .bar {
+    animation: none;
+  }
+}
+
+.impact-error {
+  color: var(--closed);
+}
+
+.kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.kv-label {
+  color: var(--muted);
+}
+
+.kv-value {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kv-sub {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.impact-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.impact-h {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.impact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  text-align: left;
+}
+
+button.impact-row:hover {
+  background: var(--page);
+}
+
+.impact-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.impact-num {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.impact-also {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sw {
+  flex: none;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.sw--more,
+.lg-line--more {
+  background: var(--more);
+}
+
+.sw--less,
+.lg-line--less {
+  background: var(--less);
+}
+
+.lg-line {
+  width: 20px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.lg-widths--more span {
+  background: var(--more);
+}
+
+.tiny {
+  font-size: 12px;
+}
+
+/* a phone's bottom sheet: the handle and the closures shortcut appear only where they are needed */
+.sheet-handle,
+.closures-pill {
+  display: none;
+}
+
+.closures-pill {
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.panel-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 0;
+  font-size: 14px;
+}
+
+.big .none,
+.mid .none {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.scn-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+  font-size: 13.5px;
+}
+
+.scn-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--more-solid);
+  color: var(--on-more-solid);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ---------- replay ---------- */
+
+.replay-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.replay-toggle[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+.clock--replay {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* above the replay bar (its day line makes it about 160 px tall with its margin) */
+.app--replay .ov-left {
+  bottom: 172px;
+}
+
+.app--replay .ov-right {
+  bottom: 172px;
+}
+
+/* the replay's map shows that hour's traffic: a scenario's card and today's closures belong to the other views */
+.app--replay .ov-right .closures,
+.app--replay .ov-right .impact {
+  display: none;
+}
+
+.replay {
+  /* wide enough for the city's line and three junctions on one row */
+  width: min(900px, 100%);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.replay-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.replay .play {
+  flex: none;
+  width: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.replay select {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.replay-time {
+  flex: none;
+  min-width: 92px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-slider {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+.replay-slider input {
+  width: 100%;
+  /* the replay's own colour: blue there means "fewer cars than usual" */
+  accent-color: var(--flow-3);
+  margin: 0;
+}
+
+/* the day's traffic over the hour slider: the thumb's centre runs 8 px in from each end */
+.day-line-box {
+  padding: 0 8px;
+  height: 30px;
+}
+
+.day-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.day-area {
+  fill: var(--flow-1);
+  opacity: 0.45;
+}
+
+.day-usual {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+
+/* the key's two lines: that day and a usual one */
+.day-key {
+  flex: none;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--flow-3);
+}
+
+.day-key--usual {
+  border-top: 1.5px dashed var(--ink);
+  opacity: 0.7;
+}
+
+.day-day {
+  fill: none;
+  stroke: var(--flow-3);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.day-now {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* the street colours of the replay, quiet to busy */
+.flow-ramp {
+  flex: none;
+  width: 56px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--flow-0), var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4));
+}
+
+.flow-ramp--sm {
+  width: 22px;
+}
+
+/* a moving car as the map draws it: a light dot in a dark ring */
+.car-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 1.5px #1e1e1c;
+}
+
+:root[data-theme="dark"] .car-dot {
+  background: #17191e;
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.flow-key {
+  gap: 8px;
+}
+
+.replay-ticks {
+  position: relative;
+  height: 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.replay-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.replay-ticks span:first-child {
+  transform: none;
+  margin-left: -8px;
+}
+
+.replay-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+
+/* a line break: what was unusual that hour always starts its own row, so its label never
+   ends one row while its streets begin the next */
+.replay-sep {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.dot--less {
+  background: var(--less);
+}
+
+.dot--more {
+  background: var(--more);
+}
+
+.dot--usual {
+  background: var(--usual);
+}
+
+/* a sensor that did not measure that hour: drawn hollow on the map */
+.dot--none {
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.ring {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--ink);
+  background: var(--card);
+}
+
+.unusual {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--page);
+  font-size: 13px;
+}
+
+.unusual:hover {
+  border-color: var(--muted);
+}
+
+.up-txt {
+  color: var(--more-text);
+}
+
+.down-txt {
+  color: var(--less-text);
+}
+
+/* ---------- about dialog ---------- */
+
+.icon-btn--info {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+
+.theme-icon {
+  display: none;
+}
+
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 18, 22, 0.45);
+}
+
+.modal {
+  --pad: 20px;
+  --gap: 14px;
+  width: min(620px, 100%);
+  /* the visible screen on a phone (dvh), not the tall one behind the browser bars (vh) */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.modal-head .icon-btn {
+  margin-left: auto;
+}
+
+.modal h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.modal section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.about-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px 14px;
+}
+
+.about-grid dt {
+  font-weight: 700;
+}
+
+.about-grid dd {
+  margin: 0;
+}
+
+.about-sources {
+  line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .about-grid dd {
+    margin-bottom: 8px;
+  }
+}
+
+.lg-dots {
+  flex: none;
+  width: 20px;
+  height: 6px;
+  border-radius: 1px;
+  background: radial-gradient(circle, var(--closed) 1.6px, #fff 1.8px) 0 50% / 6px 6px repeat-x;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* ---------- demos ---------- */
+
+.demos-anchor {
+  position: relative;
+  display: flex;
+}
+
+.demos {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 15;
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.demos-h {
+  padding: 4px 8px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.demo {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+
+.demo:hover,
+.demo:focus-visible {
+  background: var(--page);
+}
+
+.demo:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.demo-n {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.demo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+}
+
+.replay-toggle[aria-expanded="true"] {
+  border-color: var(--ink);
+}
+
+/* suggestions appear while typing; the native dropdown arrow only adds noise */
+.search input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.draft-done {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    gap: 6px 6px;
+  }
+  .seg button {
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+  .replay-toggle {
+    padding: 0 7px;
+  }
+}
+
+/* (kept last: these must win over the general narrow-screen rules above) */
+/* Tablets: the chat drawer is narrower, so the map beside it keeps its legend, and from 768 px the
+   closures and the scenario results keep their column. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .ov-drawer {
+    width: 360px;
+  }
+  .app--chat .maplibregl-ctrl-bottom-right {
+    right: 382px;
+  }
+  .app:has(.ov-drawer) .ov-legend {
+    max-width: calc(100% - 16px - 360px - 64px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .ov-right .impact,
+  .ov-right .closures {
+    display: flex;
+  }
+  .ov-right {
+    top: 14px;
+    bottom: 124px;
+    width: 320px;
+    overflow-y: auto;
+  }
+  .ask .ask-input {
+    display: block;
+  }
+  .ask .ask-send {
+    display: grid;
+  }
+}
+
+@media (max-width: 767px) {
+  .ov-right .closures-pill {
+    display: inline-flex;
+  }
+  /* each shortcut keeps its own width, right-aligned above the map controls */
+  .ov-right .right {
+    align-items: flex-end;
+  }
+}
+
+/* tablets have room for words beside the header icons while the search box keeps 110 px: the grid
+   of examples says "Ukázky" from 740 px, the clock "Provoz v čase" from 800 px */
+@media (min-width: 740px) and (max-width: 900px) {
+  .demos-anchor .replay-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 800px) and (max-width: 900px) {
+  .topbar > .replay-toggle .replay-label {
+    display: inline;
+  }
+}
+
+/* between tablet and desktop the search box may narrow to 150 px, so the words fit beside the icons:
+   "Ukázky" throughout, "Provoz v čase" from 960 px */
+@media (min-width: 901px) and (max-width: 1200px) {
+  .search {
+    flex: 0 1 200px;
+    min-width: 150px;
+  }
+  .search input {
+    width: 100%;
+  }
+  .demos-anchor .replay-label {
+    display: inline;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1200px) {
+  .topbar > .replay-toggle .replay-label {
+    display: inline;
+  }
+}
+
+/* stacked under the map, the chat window's accent edge is the one facing the map: the top */
+@media (max-width: 900px) {
+  .chat--window {
+    border-left: none;
+    border-top: 1.5px solid var(--ai);
+  }
+}
+
+/* a phone gets a bigger credit button to aim at (28 px drawn, 40 px to touch) */
+@media (max-width: 600px) {
+  .maplibregl-ctrl-attrib.maplibregl-compact {
+    min-height: 28px;
+    padding-right: 28px;
+    border-radius: 14px;
+  }
+  .maplibregl-ctrl-attrib-button {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background-size: 28px 28px;
+  }
+}
+
+/* a tablet with the street panel open has room for the panel or the right-hand cards, not both */
+@media (max-width: 900px) {
+  .app--panel .ov-right {
+    display: none;
+  }
+}
+
+/* no word left alone on the last line of a paragraph */
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
+
+/* on a tablet two junctions fit beside the city's line; a third would sit alone on a row of its own */
+@media (min-width: 601px) and (max-width: 900px) {
+  .replay .unusual ~ .unusual ~ .unusual {
+    display: none;
+  }
+}
+
+/* ---------- motion: short and quiet, and none when the system asks for less ---------- */
+
+:root {
+  --t-fast: 140ms;
+  --t: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+button,
+.ask,
+.ask-input,
+.cl-item,
+.impact-row,
+.chip {
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease,
+    transform var(--t-fast) ease,
+    opacity var(--t-fast) ease;
+}
+
+/* a press answers the finger or the mouse */
+.btn:active:not(:disabled),
+.icon-btn:active,
+.send-btn:active:not(:disabled),
+.ask-send:active,
+.suggest-btn:active,
+.seg button:active,
+.demo:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* cards arrive instead of popping up; the column's cards one after another */
+.ov-right > *,
+.ov-legend > * {
+  animation: rise var(--t) var(--ease-out) both;
+}
+.ov-right > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.ov-right > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.ov-right > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.panel {
+  animation: from-left var(--t) var(--ease-out) both;
+}
+/* on a phone the panel is a bottom sheet: it comes up from below */
+@media (max-width: 600px) {
+  .panel {
+    animation-name: rise;
+  }
+}
+
+.chat {
+  animation: rise var(--t) var(--ease-out) both;
+}
+.ov-drawer .chat {
+  animation-name: from-right;
+}
+
+.msg,
+.draft {
+  animation: rise 180ms var(--ease-out) both;
+}
+
+.modal-back {
+  animation: fade-in 160ms ease both;
+}
+.modal {
+  animation: rise var(--t) var(--ease-out) both;
+}
+
+.demos {
+  animation: drop 160ms var(--ease-out) both;
+  transform-origin: top right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

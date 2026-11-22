@@ -1,0 +1,53 @@
+# Data stays out of the repository: its licences (ODbL, CC BY-NC, some unstated) do not allow
+# republishing it. The code that downloads and builds it is in pipeline/.
+/data/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Rust
+/target/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Web
+node_modules/
+web/dist/
+*.tsbuildinfo
+.vite/
+
+# GPU jobs: tiles, photos, results and the zips carried to and from the GPU PC are data
+/gpu/*/input/
+/gpu/*/out/
+/gpu/**/*.zip
+
+# Logs
+*.log
+
+# Local tools and editors
+.claude/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Hand-in archive, built from the project
+/deoRoadAnt-NIL.zip
+
+# Notes for the question session stay local
+/presentation/otazky-poroty.md

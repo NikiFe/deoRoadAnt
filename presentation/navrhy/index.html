@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deoRoadAnt, návrhy prezentace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from web/src/style.css (P2 "Čistý"), so every option below is the app's own look. */
+:root, .light {
+  --page:#eef0f2; --card:#ffffff; --ink:#15181c; --muted:#5d6570; --border:#d5d9de; --accent:#1f5fa8;
+  --sel:#ff5b14; --closed:#c8102e; --ai:#5b3fd9; --ai-soft:#efebff; --ai-border:#b7abf5; --ai-text:#3b23a8;
+  --ai-solid:#5b3fd9; --ok:#1f7a4d; --s0:#1d5fa6; --s1:#5e9ed3; --s2:#a3a097; --s3:#e7834f; --s4:#b2182b;
+  --more:#d9480f; --less:#1971c2; --usual:#7a8591; --shield:#f4c21c; --mapbg:#F4F5F2; --halo:#F4F5F2;
+  --shadow:0 1px 2px rgba(21,24,28,.06),0 6px 18px rgba(21,24,28,.08);
+  --shadow2:0 2px 4px rgba(21,24,28,.06),0 12px 34px rgba(21,24,28,.11);
+}
+.dark {
+  --page:#15181b; --card:#1f2328; --ink:#e8eaed; --muted:#9aa3ac; --border:#363c44; --accent:#6ea8f0;
+  --sel:#ff7a3d; --closed:#ff5a5a; --ai:#8b7bff; --ai-soft:#2e2a4a; --ai-border:#5e52b8; --ai-text:#c9c0ff;
+  --ai-solid:#6450ea; --ok:#4cc38a; --s0:#4c9be8; --s1:#9ccbea; --s2:#7d858f; --s3:#f2a07b; --s4:#f0544c;
+  --more:#ff8a4c; --less:#5aa9f0; --usual:#8b97a3; --mapbg:#1F2328; --halo:#1F2328;
+  --shadow2:0 2px 4px rgba(0,0,0,.3),0 12px 34px rgba(0,0,0,.4);
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--page); color:var(--ink); font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+p { margin:0; }
+button { font:inherit; color:inherit; cursor:pointer; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- the board itself ---------- */
+.wrap { max-width:1560px; margin:0 auto; padding:26px 28px 150px; }
+.top { display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+.top h1 { margin:0; font-weight:900; font-size:30px; letter-spacing:-.01em; }
+.lead { max-width:1050px; color:var(--muted); font-size:17px; }
+.fixed { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
+.fixed span { padding:3px 11px; border-radius:999px; background:var(--card); border:1px solid var(--border); font-size:14px; }
+.toc { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:10px 0; margin:14px 0 8px;
+  background:var(--page); border-bottom:1px solid var(--border); }
+.toc a { display:flex; align-items:center; gap:7px; padding:4px 11px 4px 5px; border-radius:8px; background:var(--card);
+  border:1px solid var(--border); color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; }
+.shield { flex:none; display:inline-block; padding:0 7px; background:var(--shield); color:#1e2124; border:1.5px solid #1e2124;
+  border-radius:3px; font-weight:900; font-size:14px; line-height:1.45; }
+section.grp { margin-top:44px; scroll-margin-top:64px; }
+.grp > h2 { display:flex; align-items:center; gap:10px; margin:0 0 4px; font-weight:900; font-size:27px; letter-spacing:-.01em; }
+.grp > h2 .shield { font-size:19px; padding:0 9px; }
+.grp > .why { max-width:980px; color:var(--muted); margin-bottom:16px; }
+.grp > .why b { color:var(--ink); }
+.opts { display:grid; gap:16px; }
+.opts.c2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.opts.c3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.opts.c4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:1100px) { .opts.c2,.opts.c3,.opts.c4 { grid-template-columns:1fr; } }
+.opt { background:var(--card); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); padding:14px;
+  display:flex; flex-direction:column; gap:10px; min-width:0; }
+.opt.on { border-color:var(--sel); box-shadow:0 0 0 3px var(--sel), var(--shadow); }
+.opt-head { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px 10px; }
+.opt-head strong { font-size:19px; font-weight:900; }
+.opt-head .note { grid-column:1 / -1; grid-row:2; color:var(--muted); font-size:14.5px; max-width:1100px; }
+.pick { grid-column:3; grid-row:1; flex:none; min-height:34px; padding:0 14px; border-radius:8px; border:1px solid var(--border);
+  background:transparent; font-weight:700; font-size:14px; }
+.opt.on .pick { background:var(--ink); border-color:var(--ink); color:var(--card); }
+.frames { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.frames.one { grid-template-columns:1fr; }
+.fr { position:relative; aspect-ratio:16/9; overflow:hidden; border:1px solid var(--border); border-radius:8px;
+  background:var(--mapbg); cursor:zoom-in; }
+.fr-cap { font-size:12px; color:var(--muted); margin-top:-4px; }
+.pro { font-size:14px; color:var(--muted); }
+.pro b { color:var(--ink); font-weight:600; }
+
+.pickbar { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--card); border-top:1px solid var(--border);
+  box-shadow:0 -6px 18px rgba(21,24,28,.08); padding:10px 28px; display:flex; align-items:center; gap:14px; }
+.pickbar .sum { flex:1; min-width:0; font-size:16px; font-weight:600; }
+.pickbar .sum span { color:var(--muted); font-weight:400; }
+.btn { min-height:40px; padding:0 16px; border-radius:8px; border:1px solid var(--border); background:transparent; font-weight:700; }
+.btn--primary { background:var(--ink); border-color:var(--ink); color:var(--card); }
+#lb { position:fixed; inset:0; z-index:50; background:rgba(21,24,28,.72); display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+#lb.on { display:flex; }
+#lb .fr { width:min(94vw, calc(92vh * 16 / 9)); border-radius:10px; border:none; box-shadow:0 20px 80px rgba(0,0,0,.5); cursor:zoom-out; }
+
+/* ---------- a slide, drawn at 1280 x 720 and scaled into its frame ---------- */
+.sl { position:absolute; left:0; top:0; width:1280px; height:720px; transform-origin:0 0; transform:scale(var(--k,.36));
+  background:var(--page); color:var(--ink); font:400 24px/1.36 "Source Sans 3",system-ui,sans-serif; overflow:hidden; }
+.sl .map { position:absolute; inset:0; background:var(--mapbg) 0 0/1280px 720px no-repeat; }
+.s-card { position:absolute; background:var(--card); border:1.5px solid var(--border); border-radius:18px;
+  box-shadow:var(--shadow2); padding:28px 32px; }
+.s-muted { color:var(--muted); }
+.s-small { font-size:20px; }
+.s-h1 { margin:0; font-weight:900; font-size:80px; line-height:1; letter-spacing:-.02em; }
+.s-h2 { margin:0 0 16px; font-weight:900; font-size:42px; line-height:1.05; letter-spacing:-.01em; }
+.s-sub { font-size:29px; line-height:1.28; }
+.s-brand { display:flex; align-items:center; gap:16px; }
+.s-brand svg { flex:none; }
+.s-shield { display:inline-block; padding:0 12px; background:var(--shield); color:#1e2124; border:2.5px solid #1e2124;
+  border-radius:5px; font-weight:900; font-size:26px; line-height:1.4; }
+.s-ai { flex:none; display:inline-block; padding:1px 13px; background:var(--ai-solid); color:#fff; font-weight:700;
+  font-size:20px; line-height:1.5; transform:skewX(-12deg); }
+.s-ai--sm { padding:0 10px; font-size:17px; margin-top:5px; align-self:flex-start; }
+.s-pill { white-space:nowrap; padding:1px 9px; border-radius:8px; border:1.5px solid var(--ai-border); background:var(--ai-soft); }
+.s-halo { text-shadow:0 0 6px var(--halo),0 0 6px var(--halo),0 0 12px var(--halo),2px 2px 0 var(--halo),-2px -2px 0 var(--halo),2px -2px 0 var(--halo),-2px 2px 0 var(--halo); }
+.s-eyebrow { font-weight:600; font-size:19px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+
+/* legend strip, as the app's */
+.s-legend { display:flex; align-items:center; gap:22px; padding:11px 20px; font-size:19px; border-radius:16px; white-space:nowrap; }
+.s-legend b { font-weight:700; }
+.lg-i { display:flex; align-items:center; gap:9px; }
+.lg-scale { display:flex; width:130px; height:11px; border-radius:6px; overflow:hidden; }
+.lg-scale i { flex:1; }
+.lg-w { display:flex; align-items:center; gap:4px; }
+.lg-w i { width:16px; background:var(--ink); border-radius:1px; }
+.lg-ring { width:13px; height:13px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 3px var(--closed); }
+.lg-dot { width:11px; height:11px; border-radius:50%; }
+
+/* source list (the data slide) */
+.src { display:flex; flex-direction:column; }
+.src-row { display:flex; align-items:center; gap:14px; padding:9px 0; border-top:1.5px solid var(--border); }
+.src-row:first-child { border-top:none; }
+.src-row i { flex:none; width:26px; height:26px; border-radius:7px; border:2px solid var(--border); position:relative; }
+.src-row.on i { background:var(--ink); border-color:var(--ink); }
+.src-row.on i::after { content:""; position:absolute; left:7px; top:2px; width:7px; height:13px; border:solid var(--card);
+  border-width:0 3px 3px 0; transform:rotate(42deg); }
+.src-row span { flex:1; min-width:0; line-height:1.15; }
+.src-row b { display:block; font-weight:700; font-size:22px; }
+.src-row small { color:var(--muted); font-size:17px; }
+.src-row:not(.on) { opacity:.42; }
+.tg { flex:none; padding:1px 10px; border-radius:999px; font-size:16px; font-weight:600; white-space:nowrap; border:1.5px solid; }
+.tg-d { color:var(--ink); border-color:var(--ink); }
+.tg-v { color:var(--s4); border-color:var(--s4); }
+.tg-s { color:var(--more); border-color:var(--more); }
+.tg-n { color:var(--muted); border-color:var(--border); }
+
+/* chat, as the app's drawer */
+.s-chat { position:absolute; display:flex; flex-direction:column; background:var(--card); border:2.5px solid var(--ai);
+  border-radius:20px; box-shadow:var(--shadow2); overflow:hidden; font-size:21px; }
+.s-chat-head { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1.5px solid var(--border); }
+.s-chat-head strong { font-size:23px; }
+.s-topic { padding:1px 12px; border-radius:999px; background:var(--page); color:var(--muted); font-size:18px; }
+.s-chat-body { flex:1; padding:20px; display:flex; flex-direction:column; gap:16px; }
+.s-user { align-self:flex-end; max-width:88%; padding:10px 16px; background:var(--page); border-radius:16px 16px 3px 16px; }
+.s-aimsg { display:flex; gap:11px; align-items:flex-start; }
+.s-aimsg > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.s-aitext { line-height:1.72; }
+.s-engine { font-size:16px; color:var(--muted); }
+.s-check { font-size:18px; font-weight:600; color:var(--ai-text); }
+.s-chat-foot { padding:14px 20px; border-top:1.5px solid var(--border); display:flex; gap:10px; align-items:center; }
+.s-input { flex:1; height:50px; border:1.5px solid var(--border); border-radius:11px; padding:0 14px; display:flex; align-items:center; color:var(--muted); }
+.s-send { width:50px; height:50px; border-radius:11px; border:1.5px solid var(--border); display:grid; place-items:center; color:var(--muted); }
+.s-draft { border:2.5px solid var(--ai); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; font-size:19px; }
+.s-btn { display:inline-flex; align-items:center; min-height:46px; padding:0 18px; border-radius:11px; border:1.5px solid var(--border); font-weight:700; font-size:19px; }
+.s-btn--ai { background:var(--ai-solid); border-color:var(--ai-solid); color:#fff; }
+.s-ask { display:flex; align-items:center; gap:14px; background:var(--card); border:2.5px solid var(--ai); border-radius:16px;
+  padding:12px 16px; box-shadow:var(--shadow2); font-size:26px; }
+.s-ask .txt { flex:1; }
+.s-ask .caret::after { content:""; display:inline-block; width:2.5px; height:1.05em; background:var(--ink); vertical-align:-.18em; margin-left:2px; }
+
+/* the app's header */
+.s-top { position:absolute; left:0; right:0; top:0; height:66px; display:flex; align-items:center; gap:20px; padding:0 24px;
+  background:var(--card); border-bottom:1.5px solid var(--border); z-index:3; }
+.s-top .nm { font-weight:900; font-size:28px; letter-spacing:-.01em; }
+.s-seg { display:flex; gap:4px; padding:3px; border-radius:13px; background:var(--page); }
+.s-seg span { padding:6px 16px; border-radius:10px; color:var(--muted); font-weight:600; font-size:20px; white-space:nowrap; }
+.s-seg span.on { background:var(--card); color:var(--ink); box-shadow:0 0 0 1.5px var(--border); }
+.s-clock { margin-left:auto; color:var(--muted); font-size:21px; }
+.s-chip { position:absolute; display:flex; align-items:center; gap:14px; padding:10px 18px; background:var(--card);
+  border:1.5px solid var(--border); border-radius:14px; box-shadow:var(--shadow2); font-size:22px; }
+.s-chip b { font-weight:700; }
+
+.stats { display:grid; gap:18px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.stats .big { font-weight:900; font-size:58px; line-height:1.05; }
+.stats .cap { font-size:19px; color:var(--muted); line-height:1.2; }
+.col { position:absolute; left:0; top:0; bottom:0; width:520px; background:var(--card); border-right:1.5px solid var(--border);
+  padding:52px 44px; display:flex; flex-direction:column; z-index:2; }
+.frame-map { position:absolute; border-radius:20px; border:1.5px solid var(--border); box-shadow:var(--shadow2); overflow:hidden; background:var(--mapbg); }
+.callout { position:absolute; font-weight:700; font-size:22px; line-height:1.15; white-space:nowrap; }
+.callout small { display:block; font-weight:400; font-size:17px; color:var(--muted); }
+.callout::before { content:""; position:absolute; left:-22px; top:9px; width:13px; height:13px; border-radius:50%; background:var(--card); box-shadow:0 0 0 3px var(--ink); }
+
+/* schema */
+.node { position:absolute; background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:12px 16px; line-height:1.2; }
+.node b { display:block; font-weight:900; font-size:23px; }
+.node small { font-size:17px; color:var(--muted); }
+.node.model { border:2.5px solid var(--ink); }
+.node.out { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.node.out small { color:inherit; opacity:.75; }
+.colhead { position:absolute; font-weight:600; font-size:18px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+svg.wires { position:absolute; inset:0; width:1280px; height:720px; pointer-events:none; }
+svg.wires path { fill:none; stroke:var(--muted); stroke-width:2; }
+svg.wires path.ai { stroke:var(--ai); }
+
+/* stacked sheets */
+.stack { position:absolute; left:70px; top:0; width:760px; height:720px; perspective:2200px; }
+.sheet { position:absolute; left:40px; width:640px; height:360px; border:1.5px solid var(--border); border-radius:10px;
+  background:var(--mapbg) 0 0/640px 360px no-repeat; box-shadow:0 18px 30px rgba(21,24,28,.16); transform:rotateX(60deg) rotateZ(-24deg); }
+.sheet-l { position:absolute; left:800px; width:440px; line-height:1.15; }
+.sheet-l b { display:block; font-weight:900; font-size:25px; }
+.sheet-l small { font-size:18px; color:var(--muted); }
+.sheet-l::before { content:""; position:absolute; left:-74px; top:16px; width:60px; border-top:2px solid var(--muted); }
+
+/* street panel */
+.pn-row { display:flex; align-items:baseline; gap:12px; padding:10px 0; border-top:1.5px solid var(--border); }
+.pn-row .v { font-weight:900; font-size:30px; white-space:nowrap; }
+.pn-row .l { flex:1; font-size:19px; color:var(--muted); line-height:1.15; }
+.pn-row.off { opacity:.3; }
+.pn5 { display:grid; grid-template-columns:repeat(5,1fr); text-align:center; gap:4px; padding:12px 0 6px; border-top:1.5px solid var(--border); }
+.pn5 b { display:block; font-weight:900; font-size:30px; }
+.pn5 small { font-size:15px; color:var(--muted); }
+.pn5 b.ph { width:40px; height:28px; margin:8px auto 6px; border-radius:7px; background:var(--border); }
+
+/* AI flow */
+.lane { position:absolute; border-radius:18px; padding:20px 22px; display:flex; flex-direction:column; gap:12px; font-size:20px; }
+.lane h4 { margin:0; font-size:23px; font-weight:900; line-height:1.15; }
+.lane.rules { background:var(--card); border:2.5px solid var(--ink); }
+.lane.llm { background:var(--ai-soft); border:2.5px solid var(--ai); }
+.code { font:500 17px/1.5 ui-monospace,Menlo,Consolas,monospace; background:var(--card); border:1.5px solid var(--ai-border);
+  border-radius:10px; padding:10px 12px; white-space:pre; }
+.code .ok { color:var(--ok); font-weight:700; }
+.notecard { position:absolute; width:300px; padding:12px 14px; background:var(--card); border:1.5px solid var(--border);
+  border-radius:12px; box-shadow:var(--shadow2); font-size:18px; line-height:1.25; font-style:italic; }
+.rchip { display:inline-flex; align-items:center; gap:8px; padding:4px 14px; border-radius:999px; border:1.5px solid var(--ai-border);
+  background:var(--ai-soft); color:var(--ai-text); font-weight:600; font-size:19px; white-space:nowrap; }
+.rchip b { font-weight:900; }
+.strike { text-decoration:line-through; text-decoration-color:var(--closed); text-decoration-thickness:2.5px; opacity:.6; }
+
+/* replay bar as the progress device */
+.rbar { position:absolute; left:24px; right:24px; bottom:20px; height:74px; display:flex; align-items:center; gap:18px; padding:0 22px; }
+.rbar svg { flex:1; height:50px; }
+.vid { position:absolute; display:grid; place-items:center; }
+.vid .play { width:120px; height:120px; border-radius:50%; background:var(--card); border:1.5px solid var(--border); box-shadow:var(--shadow2);
+  display:grid; place-items:center; }
+.vid .play::after { content:""; border-left:38px solid var(--ink); border-top:24px solid transparent; border-bottom:24px solid transparent; margin-left:10px; }
+
+/* ---------- timelines ---------- */
+.tl { display:flex; height:54px; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:
+  repeating-linear-gradient(135deg, transparent 0 6px, rgba(93,101,112,.16) 6px 7px); }
+.tl div { display:flex; flex-direction:column; justify-content:center; padding:0 8px; min-width:0; overflow:hidden;
+  font-size:13px; line-height:1.15; border-right:1px solid rgba(255,255,255,.55); white-space:nowrap; }
+.tl div b { font-weight:700; overflow:hidden; text-overflow:ellipsis; }
+.tl div span { opacity:.85; }
+.tl-axis { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:3px; }
+.tl-steps { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:14px; color:var(--muted); }
+.tl-steps span b { color:var(--ink); font-weight:600; }
+.keyrow { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; margin-bottom:12px; }
+.keyrow span { display:flex; align-items:center; gap:6px; }
+.keyrow i { width:14px; height:14px; border-radius:3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg width="46" height="46" viewBox="-10 -10 130 132" aria-label="NIL"><g transform="translate(24 0) skewX(-12)"><path d="M0,100 V58 A18,18 0 0 1 36,58 V100 A12,12 0 0 0 60,100 V46 V100 A12,12 0 0 0 84,100 V0" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="24" r="9" fill="#1f5fa8"/></g></svg>
+    <h1>deoRoadAnt, presentation options</h1>
+  </div>
+  <p class="lead">Every mock below uses the app's own styles and typeface, and the maps are drawn from the project's data. Click a frame to enlarge it. Press Vybrat on what you like, then copy the line from the bar at the bottom into the chat. Mixing is fine, and so is "K2 but with the header from K3".</p>
+  <div class="fixed">
+    <span>Source Sans 3</span><span>white cards on the map</span><span>outlined roads, width is traffic</span><span>five-step perception scale</span>
+    <span>slanted violet AI mark, checked number pills</span><span>orange selection</span><span>yellow road shield</span><span>Czech copy, real numbers</span><span>16:9, offline HTML</span>
+  </div>
+  <nav class="toc" id="toc"></nav>
+  <main id="board"></main>
+</div>
+<div class="pickbar">
+  <p class="sum" id="sum"></p>
+  <button class="btn" id="clear" type="button">Clear</button>
+  <button class="btn btn--primary" id="copy" type="button">Copy selection</button>
+</div>
+<div id="lb" aria-hidden="true"></div>
+
+<script src="../data/mesto.js"></script>
+<script>
+"use strict";
+/* ================= data ================= */
+const M = window.MESTO;
+const dec = (a, o = 0) => { const n = (a.length - o) >> 1, p = new Float32Array(n * 2); let x = 0, y = 0;
+  for (let i = 0; i < n; i++) { x += a[o + 2 * i]; y += a[o + 2 * i + 1]; p[2 * i] = x; p[2 * i + 1] = y; } return p; };
+const R = M.roads.meta.map((m, i) => ({ rank: m[0], main: m[1], a: m[2], c: m.slice(3, 7), name: m[9], p: dec(M.roads.geom[i]) }));
+const G = { built: M.ground.built.map((r) => dec(r)), green: M.ground.green.map((r) => dec(r)), water: M.ground.water.map((r) => dec(r)),
+  river: M.ground.river.map((r) => ({ w: r[0], p: dec(r, 1) })), rail: M.ground.rail.map((r) => dec(r)) };
+const CENSUS = M.census.map((r) => ({ tv: r[0], p: dec(r, 1) }));
+const TRAM = M.context.tram.map((r) => dec(r));
+const TODAY = "2026-11-21";
+const CLOSED = M.closures.filter((c) => c.typ !== "dopravni-omezeni" && (!c.od || c.od <= TODAY) && (!c.do || c.do >= TODAY))
+  .map((c) => ({ typ: c.typ, paths: c.paths.map((p) => dec(p)) }));
+const nameIdx = (n) => M.roads.names.indexOf(n);
+function centreOf(n) { const k = nameIdx(n); let sx = 0, sy = 0, c = 0;
+  for (const r of R) if (r.name === k) for (let i = 0; i < r.p.length; i += 2) { sx += r.p[i]; sy += r.p[i + 1]; c++; }
+  return c ? [sx / c, sy / c] : [0, 0]; }
+
+const TH = {
+  light: { bg: "#F4F5F2", water: "#D6E3EA", waterLine: "#AFC6D3", park: "#E2EADC", built: "#EEEEEA", rail: "#C2C4BF", label: "#23272C",
+    halo: "#F4F5F2", district: "#5A5D61", tram: "#3D4A57", outline: "#1E1E1C", closed: "#C8102E", ai: "#5B3FD9",
+    scale: ["#1D5FA6", "#5E9ED3", "#A3A097", "#E7834F", "#B2182B"], neutral: "#C4C6C0", usual: "#7A8591", night: "#5F33AE", lamp: "#D9A300", flow: ["#CFC5E6", "#B09BDD", "#8D6BCF", "#5F33AE", "#370E73"], car: "#fff", carRing: "rgba(30,30,28,.9)" },
+  dark: { bg: "#1F2328", water: "#1F3442", waterLine: "#2E4A5C", park: "#24302A", built: "#22272D", rail: "#434A52", label: "#E3E6E9",
+    halo: "#1F2328", district: "#B4BCC5", tram: "#B3C2D0", outline: "#E3E6E8", closed: "#FF5A5A", ai: "#8B7BFF",
+    scale: ["#4C9BE8", "#9CCBEA", "#7D858F", "#F2A07B", "#F0544C"], neutral: "#495058", usual: "#8B97A3", night: "#B6A1FF", lamp: "#F4C21C", flow: ["#3A3550", "#5B4C8F", "#8A72D4", "#B6A1FF", "#E4DAFF"], car: "#17191f", carRing: "rgba(255,255,255,.95)" },
+};
+
+/* ================= map renderer (the app's styling rules from MapView.tsx) ================= */
+function drawMap(o) {
+  const W = o.W || 1280, H = o.H || 720, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), t = TH[o.theme || "light"], mpp = o.mpp;
+  const X = (x) => W / 2 + (x - o.cx) / mpp, Y = (y) => H / 2 - (y - o.cy) / mpp;
+  const z = Math.log2(101460 / mpp), boost = o.boost || 1.35;
+  const zf = (z <= 11 ? 0.55 : z < 14 ? 0.55 + ((z - 11) / 3) * 0.6 : 1.15 + ((z - 14) / 3) * 1.05) * boost;
+  const minorW = (z <= 11 ? 0.8 : z < 14 ? 0.8 + ((z - 11) / 3) * 0.8 : 1.6 + ((z - 14) / 3) * 1.8) * boost;
+  const path = (p) => { g.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(X(p[i]), Y(p[i + 1])); };
+  const mx = (W / 2) * mpp + 1500, my = (H / 2) * mpp + 1500;
+  const near = (p) => Math.abs(p[0] - o.cx) < mx && Math.abs(p[1] - o.cy) < my;
+  const fillAll = (arr, col) => { g.beginPath(); for (const p of arr) if (near(p)) { path(p); g.closePath(); } g.fillStyle = col; g.fill(); };
+  const stroke = (arr, col, w, dash) => { g.beginPath(); for (const p of arr) path(p); g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); };
+  g.lineJoin = g.lineCap = "round";
+  g.fillStyle = t.bg; g.fillRect(0, 0, W, H);
+  if (o.ground !== false) {
+    fillAll(G.built, t.built); fillAll(G.green, t.park); fillAll(G.water, t.water);
+    for (const w of [1, 2]) stroke(G.river.filter((r) => r.w === w && near(r.p)).map((r) => r.p), t.waterLine, (w === 2 ? 2.6 : 1.1) * Math.max(0.7, zf));
+    stroke(G.rail.filter(near), t.rail, 1.3);
+  }
+  const mode = o.roads || "perception", layer = o.layer || 0;
+  const vis = R.filter((r) => near(r.p));
+  const wOf = (a) => (a >= 20000 ? 5.8 : a >= 12000 ? 4.4 : a >= 6000 ? 3.2 : 2.2) * zf;
+  if (mode !== "none") {
+    const colOf = (r) => (mode === "perception" ? t.scale[r.c[layer]] : mode === "admin" ? (r.rank <= 1 ? t.scale[4] : r.rank <= 3 ? t.scale[0] : t.neutral) : t.neutral);
+    const groups = new Map();
+    for (const r of vis) if (!r.main || mode === "neutral") { const k = colOf(r) + (r.main ? "|m" : ""); (groups.get(k) || groups.set(k, []).get(k)).push(r.p); }
+    for (const [k, arr] of groups) stroke(arr, k.split("|")[0], k.endsWith("|m") ? minorW * 2.1 : minorW);
+    if (mode !== "neutral") {
+      const mains = vis.filter((r) => r.main).sort((a, b) => a.a - b.a);
+      const byW = new Map();
+      for (const r of mains) { const w = wOf(r.a); (byW.get(w) || byW.set(w, []).get(w)).push(r); }
+      for (const [w, arr] of [...byW].sort((a, b) => a[0] - b[0])) stroke(arr.map((r) => r.p), t.outline, w + 1.8 * Math.max(0.8, zf * 0.8));
+      for (const [w, arr] of [...byW].sort((a, b) => a[0] - b[0])) {
+        const byC = new Map();
+        for (const r of arr) { const c = colOf(r); (byC.get(c) || byC.set(c, []).get(c)).push(r.p); }
+        for (const [c, ps] of byC) stroke(ps, c, w);
+      }
+    }
+  }
+  if (mode === "none" && o.flow) {
+    const ramp = t.flow, hour = (r) => r.a * 0.078, fw = (f) => (f < 50 ? 0.9 : f < 250 ? 1.5 : f < 600 ? 2.4 : f < 1100 ? 3.4 : f < 2000 ? 4.6 : 6) * zf * 1.25;
+    const idx = (f) => (f < 150 ? 0 : f < 425 ? 1 : f < 850 ? 2 : f < 1550 ? 3 : 4), gr = new Map();
+    for (const r of vis) { if (r.rank === 5) continue; const f = hour(r), k = idx(f) + "|" + fw(f); (gr.get(k) || gr.set(k, []).get(k)).push(r.p); }
+    for (const [k, arr] of [...gr].sort((a, b) => a[0].localeCompare(b[0]))) stroke(arr, ramp[+k[0]], +k.split("|")[1]);
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const r of vis) { const f = hour(r); if (f < 300 || r.p.length < 4) continue;
+      for (let i = 0; i + 3 < r.p.length; i += 2) { const x1 = X(r.p[i]), y1 = Y(r.p[i + 1]), x2 = X(r.p[i + 2]), y2 = Y(r.p[i + 3]), len = Math.hypot(x2 - x1, y2 - y1);
+        const n = Math.floor((len / 26) * Math.min(1.6, f / 900) + rnd());
+        for (let j = 0; j < n; j++) { const u = rnd(); g.beginPath(); g.arc(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, 2.1, 0, 6.3); g.fillStyle = t.car; g.fill(); g.lineWidth = 1.1; g.strokeStyle = t.carRing; g.stroke(); } } }
+  }
+  if (o.tram) stroke(TRAM.filter(near), t.tram, 1.2);
+  if (o.census) for (const s of CENSUS) if (near(s.p)) stroke([s.p], t.outline, 1.5 + Math.sqrt(s.tv) / 34);
+  if (o.lamps) { g.fillStyle = t.lamp; g.globalAlpha = 0.75; const L = M.lamps, r = o.dot || 1.35;
+    for (let i = 0; i < L.length; i += 2) { g.beginPath(); g.arc(X(L[i]), Y(L[i + 1]), r, 0, 6.3); g.fill(); } g.globalAlpha = 1; }
+  if (o.marks) { const K = M.marks, cols = [t.scale[0], t.scale[4], t.scale[3], t.scale[2], t.night, t.scale[3]], r = (o.dot || 1.35) * 1.15;
+    g.globalAlpha = 0.62;
+    for (let k = 0; k < 6; k++) { g.fillStyle = cols[k]; g.beginPath();
+      for (let i = 0; i < K.length; i += 3) if (K[i + 2] === k) { const x = X(K[i]), y = Y(K[i + 1]); g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); }
+      g.fill(); }
+    g.globalAlpha = 1; }
+  if (o.closures) for (const c of CLOSED) { const ps = c.paths.filter(near); if (!ps.length) continue;
+    if (mpp > 9) { const p = ps[0], m = (p.length >> 2) * 2; g.beginPath(); g.arc(X(p[m]), Y(p[m + 1]), 6.5, 0, 6.3); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 3; g.strokeStyle = t.closed; g.stroke(); }
+    else { stroke(ps, "#fff", 2.8 * zf + 3); g.lineCap = "butt"; stroke(ps, t.closed, 2.4 * zf, [8, 6]); g.lineCap = "round"; } }
+  const named = (n) => vis.filter((r) => r.name === nameIdx(n)).map((r) => r.p);
+  if (o.hl) { const ps = named(o.hl), w = 6 * zf; stroke(ps, o.hlAi ? t.ai : t.outline, w + 9); stroke(ps, t.bg, w + 4.2);
+    const k = nameIdx(o.hl); for (const r of vis) if (r.name === k) stroke([r.p], t.scale[r.c[layer]], w); }
+  if (o.draft) { const ps = named(o.draft); stroke(ps, "#fff", 9); g.lineCap = "butt"; stroke(ps, t.ai, 6, [12, 8]); g.lineCap = "round"; }
+  if (o.sensors) for (const s of M.sensors.sites) { const x = X(s[0]), y = Y(s[1]);
+    g.beginPath(); g.arc(x, y, s[2] === 0 ? 7 : 4.6, 0, 6.3); g.fillStyle = s[2] === 0 ? "#fff" : t.usual; g.fill(); g.lineWidth = s[2] === 0 ? 3 : 1.6; g.strokeStyle = t.outline; g.stroke(); }
+  if (o.labels !== false) { g.textAlign = "center"; g.textBaseline = "middle";
+    for (const l of M.context.labels) { const x = X(l[0]), y = Y(l[1]); if (x < 20 || x > W - 20 || y < 14 || y > H - 14) continue;
+      if (l[2] === "district") { if (l[4] > (mpp > 9 ? 1 : 2)) continue; g.font = '600 17px "Source Sans 3",system-ui,sans-serif'; try { g.letterSpacing = "2px"; } catch (e) {}
+        const s = l[3].toUpperCase(); g.lineWidth = 5; g.strokeStyle = t.halo; g.strokeText(s, x, y); g.fillStyle = t.district; g.fillText(s, x, y); try { g.letterSpacing = "0px"; } catch (e) {} }
+      else if (mpp <= 9) { g.font = '600 18px "Source Sans 3",system-ui,sans-serif'; g.lineWidth = 5; g.strokeStyle = t.halo; g.strokeText(l[3], x, y); g.fillStyle = t.label; g.fillText(l[3], x, y); } } }
+  if (o.veil) { g.globalAlpha = o.veil; g.fillStyle = t.bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  return cv.toDataURL("image/jpeg", 0.9);
+}
+
+/* views: the city sits right of centre so a card can stand on the left */
+const VL = { cx: -3350, cy: -550, mpp: 15.5 };
+const [dx, dy] = centreOf("Dobrovského"), [px_, py_] = centreOf("Pražská");
+const MAPS = {
+  city: { ...VL, closures: true, tram: true },
+  cityD: { ...VL, closures: true, tram: true, theme: "dark" },
+  cityV: { ...VL, closures: true, veil: 0.5 },
+  lay1: { ...VL, roads: "neutral" },
+  lay2: { ...VL, roads: "traffic", census: true, sensors: true },
+  lay3: { ...VL, roads: "traffic", sensors: true, marks: true },
+  lay3D: { ...VL, roads: "traffic", sensors: true, marks: true, theme: "dark" },
+  lay4: { ...VL, roads: "traffic", marks: true, lamps: true },
+  dobro: { cx: dx + 230 * 3.6, cy: dy - 30, mpp: 3.6, closures: true, tram: true, hl: "Dobrovského", hlAi: true },
+  dobroD: { cx: dx + 230 * 3.6, cy: dy - 30, mpp: 3.6, closures: true, tram: true, hl: "Dobrovského", hlAi: true, theme: "dark" },
+  dobro2: { cx: dx - 270 * 3.6, cy: dy - 30, mpp: 3.6, closures: true, tram: true, hl: "Dobrovského", hlAi: true },
+  prazska: { cx: px_ + 250 * 5.2, cy: py_, mpp: 5.2, draft: "Pražská", tram: true },
+  adm: { ...VL, roads: "admin" },
+  flow: { ...VL, roads: "none", flow: true },
+  one: { ...VL, roads: "traffic", hl: "Wolkerova", veil: 0 },
+  sh1: { ...VL, roads: "neutral", W: 640, H: 360, mpp: 31, boost: 1.1, labels: false },
+  sh2: { ...VL, roads: "none", census: true, sensors: true, W: 640, H: 360, mpp: 31, labels: false, ground: false },
+  sh3: { ...VL, roads: "none", marks: true, W: 640, H: 360, mpp: 31, labels: false, ground: false, dot: 0.9 },
+  sh4: { ...VL, roads: "none", lamps: true, W: 640, H: 360, mpp: 31, labels: false, ground: false, dot: 0.9 },
+  sh5: { ...VL, W: 640, H: 360, mpp: 31, boost: 1.1, labels: false },
+};
+const mapCache = {};
+const mapURL = (k) => mapCache[k] || (mapCache[k] = drawMap(MAPS[k]));
+const P = (x, y) => [640 + (x - VL.cx) / VL.mpp, 360 - (y - VL.cy) / VL.mpp];
+
+/* ================= shared pieces ================= */
+const LOGO = (s) => `<svg width="${s}" height="${s}" viewBox="-10 -10 130 132"><g transform="translate(24 0) skewX(-12)"><path d="M0,100 V58 A18,18 0 0 1 36,58 V100 A12,12 0 0 0 60,100 V46 V100 A12,12 0 0 0 84,100 V0" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="24" r="9" fill="var(--accent)"/></g></svg>`;
+const map = (k, style = "") => `<div class="map" data-map="${k}" style="${style}"></div>`;
+const SUB = "Kolik aut ulicí jezdí a jak se v ní lidé cítí. A co se změní, když ji zavřete.";
+const TEAM = "Tým NIL, Hackathon Olomouckého kraje 2026";
+const legend = (style, extra = "") => `<div class="s-card s-legend" style="${style}"><span class="lg-i"><b>Celkově:</b> příjemná <span class="lg-scale"><i style="background:var(--s0)"></i><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i></span> nepříjemná</span><span class="lg-i"><span class="lg-w"><i style="height:3px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i></span> aut za pracovní den</span><span class="lg-i"><span class="lg-ring"></span> uzavřená</span>${extra}</div>`;
+const SRC = [
+  ["Silniční síť", "OpenStreetMap", "síť", "n"],
+  ["Detektory na 39 křižovatkách", "Invipo, po 10 minutách od 1. 4. 2026", "kontrola a záznam", "n"],
+  ["Sčítače CITIQ a Telraam, sčítání ŘSD 2025", "auta i nákladní vozidla po úsecích", "model dopravy", "d"],
+  ["Pocitové mapy, přes 30 000 značek", "město Olomouc, 2015 až 2025", "model vnímání", "v"],
+  ["Lampy, chodníky, budovy, koruny stromů", "vrstvy města, mapa výšky stromů Meta a WRI", "model vnímání", "v"],
+  ["Uzavírky města a události NDIC", "dnešní uzavírky, archiv od roku 2022", "simulace", "s"],
+];
+const sources = (on = 4) => `<div class="src">${SRC.map((s, i) => `<div class="src-row${i < on ? " on" : ""}"><i></i><span><b>${s[0]}</b><small>${s[1]}</small></span><em class="tg tg-${s[3]}" style="font-style:normal">${s[2]}</em></div>`).join("")}</div>`;
+const pill = (t) => `<span class="s-pill">${t}&nbsp;✓</span>`;
+const DOBRO = `V pocitových mapách tu lidé nejčastěji uvádějí přechody a křižovatky ${pill("38×")} a lidi bez domova ${pill("30×")}. Podle modelu jí pomáhají koruny stromů v okolí, ${pill("43 %")}. Nejvíc ji stahuje ${pill("5 nehod")} přímo u ulice.`;
+const chat = (style, o = {}) => `<div class="s-chat" style="${style}">
+  <div class="s-chat-head"><span class="s-ai">AI</span><strong>Rozhovor</strong><span class="s-topic">${o.topic || "Dobrovského"}</span></div>
+  <div class="s-chat-body"><p class="s-user">${o.q || "Proč má Dobrovského nízkou pohodu?"}</p>
+    <div class="s-aimsg"><span class="s-ai s-ai--sm">AI</span><div><p class="s-aitext">${o.a || DOBRO}</p>${o.extra || ""}
+      <p class="s-engine">${o.engine || "Spočítaly modely strojového učení z dat, bez jazykového modelu"}</p>
+      <p class="s-check">✓ všechna čísla sedí s daty, ukázat podklady</p></div></div></div>
+  <div class="s-chat-foot"><span class="s-input">Napište otázku</span><span class="s-send">↑</span></div></div>`;
+const SECT = ["Úvod", "Data", "Jak to počítá", "Ukázka", "AI", "Pro koho"];
+const header = (on, clock = "zbývá 4:10") => `<div class="s-top">${LOGO(40)}<span class="nm">deoRoadAnt</span><div class="s-seg">${SECT.map((s, i) => `<span class="${i === on ? "on" : ""}">${s}</span>`).join("")}</div><span class="s-clock">${clock}</span></div>`;
+const chip = (style) => `<div class="s-chip" style="${style}"><span class="s-shield" style="font-size:20px;border-width:2px">448</span><b>Dobrovského</b><span class="s-muted">pohoda 61</span></div>`;
+const title = (o = {}) => `<div class="s-brand">${LOGO(o.logo || 92)}<h1 class="s-h1" style="${o.h1 || ""}">deoRoadAnt</h1></div>
+  <p class="s-sub" style="margin-top:20px">${SUB}</p><p class="s-muted s-small" style="margin-top:${o.gap || 22}px">${TEAM}<br>jména členů týmu</p>`;
+const sl = (html, cls = "") => `<div class="fr"><div class="sl ${cls}">${html}</div></div>`;
+
+/* ================= K: composition ================= */
+const [l1x, l1y] = P(M.sensors.sites.find((s) => s[2] === 0)[0], M.sensors.sites.find((s) => s[2] === 0)[1]);
+const K = [
+  { code: "K1", name: "Mapa přes celé plátno", note: "The deck is the app with the header taken off. Cards float on a map that stays for the whole talk, with the legend strip at the bottom.",
+    pro: "The video and the slides read as one thing. Longer text has to fit a card.",
+    frames: [
+      map("city") + `<div class="s-card" style="left:56px;top:176px;width:610px">${title()}</div>` + legend("left:56px;bottom:40px"),
+      map("lay3") + `<div class="s-card" style="left:56px;top:48px;width:560px"><h2 class="s-h2">Z čeho mapa vzniká</h2>${sources(4)}</div>`,
+      map("dobro") + chip("left:40px;top:40px") + chat("right:48px;top:48px;bottom:48px;width:520px") + legend("left:40px;bottom:40px"),
+    ] },
+  { code: "K2", name: "Dělené plátno", note: "A white column on the left carries the words in large type, the map keeps the other 60 %. It is the app with the chat widened into a side window.",
+    pro: "The calmest to read and it has room for big type. The map gets smaller.",
+    frames: [
+      `<div class="col">${LOGO(120)}<h1 class="s-h1" style="margin-top:14px">deoRoadAnt</h1><p class="s-sub" style="margin-top:22px">${SUB}</p><p class="s-muted s-small" style="margin-top:auto">${TEAM}<br>jména členů týmu</p></div>` + map("city") + legend("left:548px;bottom:36px;font-size:17px;gap:14px"),
+      `<div class="col" style="padding-top:44px"><h2 class="s-h2">Z čeho mapa vzniká</h2>${sources(4)}</div>` + map("lay3"),
+      `<div class="col" style="padding:0;border-right:2.5px solid var(--ai)">${chat("position:static;border:none;border-radius:0;box-shadow:none;height:100%")}</div>` + map("dobro2") + chip("left:548px;top:36px"),
+    ] },
+  { code: "K3", name: "Okno aplikace", note: "Every slide keeps the app's real header. Its segmented control shows where the talk is, the clock shows the time left.",
+    pro: "The jury always sees which required part the talk is in. The bar takes 66 px of every slide.",
+    frames: [
+      header(0, "zbývá 4:50") + map("city") + `<div class="s-card" style="left:56px;top:206px;width:610px">${title({ logo: 84, h1: "font-size:74px" })}</div>` + legend("left:56px;bottom:36px"),
+      header(1, "zbývá 4:05") + map("lay3") + `<div class="s-card" style="left:56px;top:96px;width:560px;padding:22px 30px"><h2 class="s-h2" style="font-size:38px;margin-bottom:10px">Z čeho mapa vzniká</h2>${sources(4)}</div>`,
+      header(4, "zbývá 1:35") + map("dobro") + chip("left:40px;top:96px") + chat("right:40px;top:96px;bottom:40px;width:520px"),
+    ] },
+  { code: "K4", name: "Papír a výřez mapy", note: "The page grey of the app is the ground, the map sits in one framed card like a panel, and the words stand beside it straight on the ground.",
+    pro: "Closest to a classic slide and it prints well to PDF. It has the least of the app's full-screen feel.",
+    frames: [
+      `<div style="position:absolute;left:64px;top:150px;width:500px">${LOGO(110)}<h1 class="s-h1" style="margin-top:10px">deoRoadAnt</h1><p class="s-sub" style="margin-top:22px">${SUB}</p><p class="s-muted s-small" style="margin-top:26px">${TEAM}<br>jména členů týmu</p></div><div class="frame-map" style="left:600px;top:44px;right:44px;bottom:44px">${map("city", "background-position:-520px -30px")}</div>` + `<div class="s-card s-legend" style="left:624px;bottom:64px;font-size:17px;gap:10px;padding:8px 14px"><span class="lg-i"><b>Celkově:</b> příjemná <span class="lg-scale"><i style="background:var(--s0)"></i><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i></span> nepříjemná</span></div>`,
+      `<div style="position:absolute;left:64px;top:56px;width:500px"><h2 class="s-h2">Z čeho mapa vzniká</h2>${sources(4)}</div><div class="frame-map" style="left:600px;top:44px;right:44px;bottom:44px">${map("lay3", "background-position:-520px -30px")}</div>`,
+      chat("left:56px;top:44px;bottom:44px;width:516px") + `<div class="frame-map" style="left:600px;top:44px;right:44px;bottom:44px">${map("dobro2", "background-position:-560px 0")}</div>`,
+    ] },
+  { code: "K5", name: "Titulky přímo v mapě", note: "Headlines are set on the map the way the app sets district names, in ink with a paper halo, and data is pinned to the place it describes. Only the chat and the street panel keep their cards.",
+    pro: "The stills are the most striking because nothing covers the city. Long lines over busy streets need a faded map.",
+    frames: [
+      map("cityV") + `<div style="position:absolute;left:64px;top:170px;width:760px" class="s-halo"><p class="s-eyebrow">${TEAM}</p><div class="s-brand" style="margin-top:14px">${LOGO(120)}<h1 class="s-h1" style="font-size:118px">deoRoadAnt</h1></div><p class="s-sub" style="margin-top:20px;font-weight:600;max-width:640px">${SUB}</p></div>`,
+      map("lay3") + `<h2 class="s-h2 s-halo" style="position:absolute;left:56px;top:44px;font-size:50px">Z čeho mapa vzniká</h2>
+        <div class="callout s-halo" style="left:${l1x + 24}px;top:${l1y - 12}px">39 křižovatek s detektory<small>Invipo, po 10 minutách</small></div>
+        <div class="callout s-halo" style="left:92px;top:330px">přes 30 000 značek<small>pocitové mapy 2015 až 2025</small></div>
+        <div class="callout s-halo" style="left:140px;top:560px">sčítání ŘSD 2025<small>auta i nákladní po úsecích</small></div>`,
+      map("dobro") + `<h2 class="s-h2 s-halo" style="position:absolute;left:48px;top:40px;font-size:50px;width:560px">Proč je tu pohoda jen 61?</h2>` + chat("right:48px;top:48px;bottom:48px;width:520px"),
+    ] },
+  { code: "K6", name: "Tmavý vzhled", note: "K1 in the app's dark theme. Shown so the choice is seen, though a lit hall washes dark slides out.",
+    pro: "The colours glow on a good screen. Your photo of the hall shows a projector in daylight.",
+    cls: "dark",
+    frames: [
+      map("cityD") + `<div class="s-card" style="left:56px;top:176px;width:610px">${title()}</div>` + legend("left:56px;bottom:40px"),
+      map("lay3D") + `<div class="s-card" style="left:56px;top:48px;width:560px"><h2 class="s-h2">Z čeho mapa vzniká</h2>${sources(4)}</div>`,
+      map("dobroD") + chip("left:40px;top:40px") + chat("right:48px;top:48px;bottom:48px;width:520px"),
+    ] },
+];
+
+/* ================= T: heading voice ================= */
+const NUMS = `<div class="stats" style="margin-top:18px"><div><div class="big">+15,4 %</div><div class="cap">naměřila čidla na nejbližší křižovatce</div></div><div><div class="big">+21,4 %</div><div class="cap">čekala tam simulace</div></div></div>`;
+const tcard = (inner) => map("cityV") + `<div class="s-card" style="left:56px;top:120px;width:700px">${inner}</div>`;
+const T = [
+  { code: "T1", name: "Černý řez", note: "The app's panel title, Source Sans 3 Black, set large. The headline states the finding.",
+    frame: tcard(`<h2 class="s-h2" style="font-size:52px;margin:0">Zavřená Wolkerova: simulace odhadla směr a přestřelila o šest bodů</h2><p class="s-muted" style="margin-top:12px">Úplná uzavírka, 22. až 27. 10. 2026</p>${NUMS}`) },
+  { code: "T2", name: "Hlava karty", note: "The quiet card head of the app, weight 700 at a moderate size. The numbers carry the slide, as in the street panel.",
+    frame: tcard(`<p style="font-weight:700;font-size:30px">Ověření na skutečné uzavírce</p><p class="s-muted s-small">Wolkerova, 22. až 27. 10. 2026</p>${NUMS.replace(/58px/g, "58px")}<p class="s-muted s-small" style="margin-top:16px">Směr změny seděl na 7 z 11 křižovatek.</p>`) },
+  { code: "T3", name: "Štít a jméno", note: "The street chip of the app blown up: the yellow road shield numbers the part of the talk, the name stands beside it in Black.",
+    frame: tcard(`<div style="display:flex;align-items:center;gap:16px"><span class="s-shield" style="font-size:40px">5</span><h2 class="s-h2" style="margin:0;font-size:56px">Ověření</h2><span class="s-muted" style="font-size:26px">Wolkerova, říjen 2026</span></div>${NUMS}`) },
+  { code: "T4", name: "Sklon 12°", note: "The slant of the logo and of the AI mark names the part: an ink tag leaning 12 degrees above a Black headline.",
+    frame: tcard(`<span class="s-ai" style="background:var(--ink);font-size:22px">Ověření</span><h2 class="s-h2" style="font-size:50px;margin:14px 0 0">Zavřená Wolkerova: čidla proti simulaci</h2>${NUMS}`) },
+  { code: "T5", name: "Otázka do pole", note: "Each slide opens with the question a planner would type into the app's ask field. The slide is its answer, numbers as checked pills.",
+    frame: map("cityV") + `<div class="s-ask" style="position:absolute;left:56px;top:110px;width:760px"><span class="s-ai">AI</span><span class="txt caret">Co se stalo, když město zavřelo Wolkerovu?</span><span class="s-send">↑</span></div><div class="s-card" style="left:56px;top:210px;width:760px;font-size:27px;line-height:1.8">Na nejbližší křižovatce přibylo ${pill("15,4 %")} aut. Simulace tam čekala ${pill("21,4 %")}. Směr změny odhadla správně na ${pill("7 z 11")} křižovatek.</div>` },
+];
+
+/* ================= P: progress ================= */
+const wd = M.sensors.profiles.major.wd, wmax = Math.max(...wd);
+const curve = wd.map((v, i) => `${i ? "L" : "M"}${(i / 23) * 1000} ${48 - (v / wmax) * 44}`).join(" ");
+const pbase = (extra) => map("lay3") + `<div class="s-card" style="left:56px;top:${extra.top || 48}px;width:500px;padding:20px 26px"><h2 class="s-h2" style="font-size:36px;margin:0">Z čeho mapa vzniká</h2></div>` + (extra.html || "");
+const PR = [
+  { code: "P1", name: "Nic", note: "Nothing on the slide marks progress, so the speaker keeps time alone.", frame: pbase({}) },
+  { code: "P2", name: "Přepínač v hlavičce", note: "The app's segmented control lists the parts of the talk and lights the current one. Comes with K3.", frame: header(1, "") + pbase({ top: 96 }) },
+  { code: "P3", name: "Lišta záznamu", note: "The replay bar of Provoz v čase becomes the talk's five minutes: the day's traffic curve from the city sensors, a playhead, the time.",
+    frame: pbase({ html: `<div class="s-card rbar"><b style="font-size:22px;white-space:nowrap">2:10 <span class="s-muted" style="font-weight:400">z 5:00</span></b><svg viewBox="0 0 1000 50" preserveAspectRatio="none"><path d="${curve} L1000 50 L0 50 Z" fill="var(--page)"/><path d="${curve}" fill="none" stroke="var(--muted)" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="433" x2="433" y1="0" y2="50" stroke="var(--sel)" stroke-width="5" vector-effect="non-scaling-stroke"/></svg><span class="s-muted" style="font-size:20px;white-space:nowrap">Data</span></div>` }) },
+  { code: "P4", name: "Hodiny v rohu", note: "Only the app's muted header clock, counting down in the corner. It can be switched off with a key.",
+    frame: pbase({ html: `<div class="s-chip" style="right:36px;top:36px;color:var(--muted)">zbývá 2:50</div>` }) },
+];
+
+/* ================= S: structure ================= */
+const CAT = { tym: ["Tým a projekt", "#15181c", "#fff"], hook: ["Otázka", "#c8102e", "#fff"], mapa: ["Co mapa ukazuje", "#5e9ed3", "#15181c"],
+  data: ["Použitá data", "#1f5fa8", "#fff"], schema: ["Popis řešení", "#a3a097", "#15181c"], video: ["Ukázka, video", "#ff5b14", "#15181c"],
+  over: ["Ověření", "#1f7a4d", "#fff"], ai: ["Využití AI", "#5b3fd9", "#fff"], koho: ["Využitelnost", "#f4c21c", "#15181c"], zaver: ["Závěr", "#5d6570", "#fff"] };
+const S = [
+  { code: "S1", name: "Otázka a odpověď", note: "Opens with the planner's question, builds the map that answers it, shows it working, then proves it. The schema appears while the data is added, so it needs no slide of its own.",
+    steps: [["tym", 10, "Titul a tým"], ["hook", 15, "Zavřete Wolkerovu. Co se stane?"], ["mapa", 20, "Šířka jsou auta, barva pocit"], ["data", 45, "Data vrstvu po vrstvě"], ["video", 85, "Ukázka"], ["over", 20, "Čidla proti simulaci"], ["ai", 35, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 10, "Závěr"]] },
+  { code: "S2", name: "Nejdřív ukázka", note: "Eight seconds of title, then the video. Everything after explains what the jury has just seen. Strong if the video is good, risky if the hall's sound or playback fails at the start.",
+    steps: [["tym", 8, "Titul a tým"], ["video", 100, "Ukázka"], ["data", 50, "Z čeho to vzniklo"], ["schema", 25, "Jak to počítá"], ["ai", 35, "Kde pomáhá AI"], ["over", 20, "Ověření"], ["koho", 25, "Pro koho"], ["zaver", 12, "Závěr"]] },
+  { code: "S3", name: "Jedna ulice", note: "One street carries the whole talk. Wolkerova has 30 000 cars a day and a real closure in October 2026 to check against. Whether people left enough notes near it still has to be checked, otherwise Dobrovského takes that part. The video then shows the same for the whole city.",
+    steps: [["tym", 8, "Titul a tým"], ["data", 55, "Co o Wolkerově víme a odkud"], ["ai", 35, "Co o ní napsali lidé, čte AI"], ["over", 35, "Zavřeme ji: simulace a skutečnost"], ["video", 80, "Totéž pro celé město"], ["schema", 20, "Schéma"], ["koho", 25, "Pro koho"], ["zaver", 10, "Závěr"]] },
+  { code: "S4", name: "Vrstva po vrstvě", note: "The talk is the map being built from an empty sheet. Data is the spine, each layer brings its model with it, and the finished map is the cue for the video.",
+    steps: [["tym", 8, "Titul a tým"], ["data", 12, "Prázdná mapa, síť z OSM"], ["data", 30, "Auta: čidla a sčítání"], ["ai", 35, "Pocity: značky a poznámky, čte AI"], ["data", 15, "Stromy, stín, lampy"], ["over", 30, "Uzavírky, simulace, Wolkerova"], ["video", 85, "Hotová mapa: ukázka"], ["ai", 25, "Otázky a odpovědi"], ["koho", 25, "Pro koho"], ["zaver", 10, "Závěr"]] },
+  { code: "S5", name: "Podle zadání", note: "The organisers' required list in their order. Nothing to hunt for when the jury ticks boxes, though the story is the flattest of the six.",
+    steps: [["tym", 15, "Tým a projekt"], ["data", 50, "Použitá data"], ["schema", 35, "Popis řešení, schéma"], ["video", 100, "Výstupy s ukázkou"], ["koho", 30, "Využitelnost"], ["ai", 40, "Využití AI"], ["zaver", 10, "Závěr"]] },
+  { code: "S6", name: "Důkaz napřed", note: "Opens with the check against a real closure: what the sensors measured and what the simulation said. The rest of the talk explains how the tool gets there.",
+    steps: [["over", 25, "Říjen 2026, Wolkerova: +15,4 % a +21,4 %"], ["tym", 8, "Kdo jsme"], ["data", 45, "Z čeho to vzniklo"], ["schema", 20, "Jak to počítá"], ["video", 90, "Ukázka"], ["ai", 35, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 10, "Závěr"]] },  { code: "S7", name: "Vaše ulice", note: "Remade. Opens with a question every juror can answer for their own street, and the map answers it. Closures come later, as a planning aid. The parts follow the header left to right, so the check on accuracy sits with the schema, before the video.",
+    steps: [["tym", 12, "Titul nad živou mapou"], ["hook", 15, "Kolik aut projede vaší ulicí a jak se v ní žije?"], ["mapa", 20, "Odpověď pro každou ulici"], ["data", 40, "Data: vrstvy a seznam"], ["schema", 20, "Schéma"], ["over", 20, "Jak moc tomu věřit"], ["video", 80, "Ukázka"], ["ai", 40, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 8, "Závěr"]] },
+  { code: "S8", name: "Data, která už máte", note: "Remade. Opens by crediting what the city and the region already collect, and asks what can be read from it together. The data comes before the map, so the map arrives as the answer.",
+    steps: [["tym", 12, "Titul nad živou mapou"], ["hook", 15, "Město a kraj měří a ptají se lidí. Co z toho jde vyčíst dohromady?"], ["data", 45, "Co všechno už existuje"], ["mapa", 20, "Dohromady na jedné mapě"], ["schema", 20, "Schéma"], ["over", 20, "Jak moc tomu věřit"], ["video", 80, "Ukázka"], ["ai", 40, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 8, "Závěr"]] },
+  { code: "S9", name: "Kam zasadit strom", note: "Remade. Opens with a decision nobody objects to: where a tree would help most. The app has a real answer with five streets. Traffic and repairs follow as the same tool used for a second question.",
+    steps: [["tym", 12, "Titul nad živou mapou"], ["hook", 15, "Kde by ve městě nejvíc pomohl strom?"], ["mapa", 25, "Mapa odpoví: horko, stín, pět ulic"], ["data", 40, "Data: vrstvy a seznam"], ["schema", 20, "Schéma"], ["over", 20, "Jak moc tomu věřit"], ["video", 80, "Ukázka: zeleň, pak oprava silnice"], ["ai", 40, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 8, "Závěr"]] },
+  { code: "S10", name: "Oprava bez překvapení", note: "Remade. Keeps the roadworks theme but takes the administrators' side: repairs have to happen, and the tool tells them beforehand where the cars will go. Closest to the nerve of the four, so only if that framing feels safe.",
+    steps: [["tym", 12, "Titul nad živou mapou"], ["hook", 15, "Silnice se opravovat musí. Dá se předem vědět, kudy pojedou auta?"], ["mapa", 20, "Šířka jsou auta, barva pocit"], ["data", 40, "Data: vrstvy a seznam"], ["schema", 20, "Schéma"], ["over", 20, "Kontrola na skutečné opravě"], ["video", 80, "Ukázka"], ["ai", 40, "Kde pomáhá AI"], ["koho", 25, "Pro koho"], ["zaver", 8, "Závěr"]] },
+];
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function timeline(steps) {
+  const total = steps.reduce((a, s) => a + s[1], 0);
+  return `<div class="tl">${steps.map((s) => `<div style="flex:${s[1]} 0 0;background:${CAT[s[0]][1]};color:${CAT[s[0]][2]}" title="${s[2]}, ${s[1]} s"><b>${s[2]}</b><span>${s[1]} s</span></div>`).join("")}<div style="flex:${300 - total} 0 0;border:none"></div></div>
+  <div class="tl-axis"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span><span>4:00</span><span>5:00</span></div>
+  <p class="pro"><b>${mmss(total)}</b> of 5:00, ${300 - total} s spare. Video starts at ${mmss(steps.slice(0, steps.findIndex((s) => s[0] === "video")).reduce((a, s) => a + s[1], 0))}.</p>`;
+}
+
+
+/* the schema mock: nodes in three columns, wires computed from their rows */
+function schema() {
+  const L = [["Detektory na 39 křižovatkách", "Invipo, po 10 minutách", [2, 3]], ["Sčítače CITIQ a Telraam", "auta po 15 minutách", [0, 3]], ["Sčítání dopravy ŘSD 2025", "celá silniční síť, i nákladní", [0]],
+    ["Pocitové mapy", "přes 30 000 značek, 2015 až 2025", [1]], ["Lampy, chodníky, budovy, stromy", "vrstvy města, Meta a WRI", [1]], ["Nehody, jízdní řády", "Policie ČR, DPMO", [1]],
+    ["Silniční síť, obyvatelé", "OpenStreetMap, město", [0, 2]], ["Uzavírky a události", "město, NDIC", [2]]];
+  const Mo = [["Model dopravy", "auta za pracovní den na každé ulici, typická chyba 18 % proti sčítání", 96, [0, 1, 2]], ["Model vnímání", "pohoda, bezpečí, horko a klid, chyba 13 bodů ze 100", 262, [0, 1, 2]],
+    ["Simulace provozu", "kudy pojedou auta po uzavírce, ověřeno na Wolkerově", 428, [2]], ["Provoz v čase", "čidla hodinu po hodině", 594, [3]]];
+  const O = [["Mapa ulic", "šířka jsou auta, barva je pocit"], ["Panel ulice", "čísla, profil, co napsali lidé"], ["Scénáře", "uzavírka, jeden pruh, víc zeleně"], ["Záznam provozu", "poslední měsíc po hodinách"]];
+  const ly = (i) => 78 + i * 78, oy = (i) => 110 + i * 150, mh = 104;
+  const w = (x1, y1, x2, y2, cls = "") => `<path class="${cls}" d="M${x1} ${y1} C${x1 + 55} ${y1} ${x2 - 55} ${y2} ${x2} ${y2}"/>`;
+  let wires = "";
+  L.forEach((n, i) => n[2].forEach((m) => { wires += w(396, ly(i) + 32, 500, Mo[m][2] + 22 + ((i * 13) % 60), i === 3 ? "ai" : ""); }));
+  Mo.forEach((m, j) => m[3].forEach((o) => { wires += w(860, m[2] + mh / 2 - 12 + o * 12, 930, oy(o) + 38); }));
+  return `<p class="colhead" style="left:56px;top:34px">Otevřená data</p><p class="colhead" style="left:500px;top:34px">Co z nich počítáme</p><p class="colhead" style="left:930px;top:34px">Co vidí plánovač</p>
+    <svg class="wires">${wires}</svg>
+    ${L.map((n, i) => `<div class="node" style="left:56px;top:${ly(i)}px;width:340px;height:66px;padding:8px 14px"><b style="font-size:19px;font-weight:700">${n[0]}</b><small style="font-size:16px">${n[1]}</small></div>`).join("")}
+    ${Mo.map((m) => `<div class="node model" style="left:500px;top:${m[2]}px;width:360px;height:${mh}px"><b>${m[0]}</b><small>${m[1]}</small></div>`).join("")}
+    ${O.map((o, i) => `<div class="node out" style="left:930px;top:${oy(i)}px;width:294px;height:78px"><b>${o[0]}</b><small>${o[1]}</small></div>`).join("")}
+    <span class="s-ai" style="position:absolute;left:412px;top:${ly(3) + 2}px;font-size:16px;padding:0 9px">AI</span>`;
+}
+
+/* ================= D: the data slide ================= */
+const SHEETS = [["sh1", "Silniční síť", "OpenStreetMap"], ["sh2", "Auta", "detektory na křižovatkách, CITIQ, Telraam, sčítání ŘSD 2025"], ["sh3", "Pocity lidí", "přes 30 000 značek z pocitových map"], ["sh4", "Okolí ulice", "12 666 lamp, chodníky, budovy, koruny stromů"], ["sh5", "Mapa v aplikaci", "šířka jsou auta, barva je pocit"]];
+const D = [
+  { code: "D1", name: "Seznam se odškrtává, mapa roste", note: "The sources sit in a card like the app's closure list. Each click ticks one group and its real data lands on the map: the bare network, the counted roads and sensors, 30 000 marks, the lamps, and last the coloured streets. This mock plays the steps in a loop.",
+    frame: `<div id="d1">${map("lay1")}<div class="s-card" style="left:56px;top:44px;width:570px"><h2 class="s-h2">Z čeho mapa vzniká</h2><div id="d1src">${sources(1)}</div></div></div>` },
+  { code: "D2", name: "Od zdroje k výstupu", note: "Three columns joined by lines: what comes in, which model reads it, what the planner sees. This one is the required schema and the data list at once, with each model's measured error under its name.",
+    frame: schema() },
+  { code: "D3", name: "Vrstvy nad sebou", note: "The sources hang above each other as tilted sheets, each drawn from its real data, and drop one by one into the finished map. GIS people know this picture, here it is in the app's colours.",
+    frame: `<h2 class="s-h2" style="position:absolute;left:56px;top:40px">Z čeho mapa vzniká</h2><div class="stack">${SHEETS.map((s, i) => `<div class="sheet" data-map="${s[0]}" style="top:${28 + i * 102}px;z-index:${9 - i}"></div>`).join("")}</div>${SHEETS.map((s, i) => `<div class="sheet-l" style="top:${150 + i * 102}px"><b>${s[1]}</b><small>${s[2]}</small></div>`).join("")}` },
+  { code: "D4", name: "Jedna ulice se plní", note: "The app's own street panel fills line by line for one street, and every line names where its number comes from. The map beside it shows the same street.",
+    frame: map("dobro2") + `<div class="s-card" style="left:48px;top:36px;width:560px;padding:22px 28px"><div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><span class="s-shield">448</span><h2 class="s-h2" style="margin:0">Dobrovského</h2></div>
+      <div class="pn-row"><span class="v">15 000 aut</span><span class="l">za pracovní den</span><em class="tg tg-d" style="font-style:normal">model dopravy</em></div>
+      <div class="pn-row"><span class="v">11 695</span><span class="l">vozidel za průměrný den</span><em class="tg tg-d" style="font-style:normal">sčítání ŘSD 2025</em></div>
+      <div class="pn-row"><span class="v">38×</span><span class="l">přechody a křižovatky v poznámkách lidí</span><em class="tg tg-v" style="font-style:normal">pocitové mapy</em></div>
+      <div class="pn-row"><span class="v">5 nehod</span><span class="l">přímo u ulice</span><em class="tg tg-n" style="font-style:normal">Policie ČR</em></div>
+      <div class="pn-row off"><span class="v">43 %</span><span class="l">koruny stromů v okolí</span><em class="tg tg-n" style="font-style:normal">Meta a WRI</em></div>
+      <div class="pn5"><span><b>61</b><small>pohoda</small></span><span class="s-muted"><b class="ph"></b><small>bezpečí den</small></span><span class="s-muted"><b class="ph"></b><small>bezpečí noc</small></span><span class="s-muted"><b class="ph"></b><small>chládek</small></span><span class="s-muted"><b class="ph"></b><small>klid</small></span></div></div>` },
+  { code: "D5", name: "Legenda roste", note: "The map takes the whole slide and nothing is listed. With each group of sources the legend strip at the bottom gains one entry, the new one ringed in orange.",
+    frame: map("lay4") + `<h2 class="s-h2 s-halo" style="position:absolute;left:48px;top:36px;font-size:50px">Z čeho mapa vzniká</h2>` + `<div class="s-card s-legend" style="left:40px;right:40px;bottom:36px;font-size:18px;gap:18px;justify-content:space-between"><span class="lg-i"><span class="lg-w"><i style="height:3px"></i><i style="height:6px"></i><i style="height:10px"></i></span>auta, ŘSD a čidla</span><span class="lg-i"><span class="lg-dot" style="background:var(--s0)"></span>příjemné<span class="lg-dot" style="background:var(--s4)"></span>nepříjemné místo, 30 000 značek</span><span class="lg-i" style="box-shadow:0 0 0 3px var(--sel);border-radius:10px;padding:2px 10px"><span class="lg-dot" style="background:#D9A300"></span>12 666 lamp</span><span class="lg-i s-muted">koruny stromů</span><span class="lg-i s-muted">uzavírky</span></div>` },
+];
+
+/* ================= A: the AI animation ================= */
+const A = [
+  { code: "A1", name: "Dvě cesty jedné otázky", note: "A question is typed into the real ask field and falls one of two ways. Fixed workflows answer it from the models with no language model. Only a question they do not recognise goes to Claude, with a sheet of numbers it may use, and each number in its reply is checked. Both answers shown are real ones from the app.",
+    frame: `<div class="s-ask" style="position:absolute;left:56px;top:36px;width:560px;font-size:22px"><span class="s-ai">AI</span><span class="txt">Kolik aut jezdí po Wolkerově?</span><span class="s-send" style="width:40px;height:40px">↑</span></div>
+      <div class="s-ask" style="position:absolute;right:56px;top:36px;width:560px;font-size:22px"><span class="s-ai">AI</span><span class="txt caret">Je Pražská vhodná pro cyklisty?</span><span class="s-send" style="width:40px;height:40px">↑</span></div>
+      <svg class="wires"><path d="M336 106 L336 150"/><path class="ai" d="M944 106 L944 150"/></svg>
+      <div class="lane rules" style="left:56px;top:150px;width:560px;height:500px"><h4 style="font-size:30px">Otázku poznal pevný postup</h4><p class="s-muted" style="font-size:21px">Odpověď spočítají modely z dat. Jazykový model se nevolá.</p><p class="s-aitext" style="font-size:25px">Podle modelu tu jezdí ${pill("30 000 aut")} za pracovní den v obou směrech, celostátní sčítání 2025 tu naměřilo ${pill("30 448")} vozidel. Nákladní auta tvoří ${pill("6 %")}. Spravuje ji ŘSD.</p><p class="s-engine" style="margin-top:auto">Spočítaly modely strojového učení z dat, bez jazykového modelu</p></div>
+      <div class="lane llm" style="right:56px;top:150px;width:560px;height:500px"><h4 style="font-size:30px">Tu nepoznal žádný</h4><p style="font-size:21px;color:var(--ai-text)">Jazykový model dostane otázku a list čísel, která smí použít.</p><div class="code">road.lanes            3        <span class="ok">✓</span>
+road.speed_limit_kmh  50       <span class="ok">✓</span>
+traffic.aadt_section  19 000   <span class="ok">✓</span>
+accidents_25m         6        <span class="ok">✓</span></div><p class="s-aitext" style="font-size:24px">Pražská má ${pill("3")} pruhy, rychlostní limit ${pill("50")} km/h a model tu počítá s přibližně ${pill("19 000")} vozidly za všední den.</p><p class="s-engine" style="margin-top:auto">Formuloval jazykový model, čísla ověřena proti datům</p></div>` },
+  { code: "A2", name: "Kontrola čísla zblízka", note: "One real answer fills the slide. Each number flies to the line of data it came from and earns its tick, the way the app's pills and Podklady work. A number with no line would be thrown out.",
+    frame: map("cityV") + `<div class="s-card" style="left:56px;top:70px;width:640px;border:2.5px solid var(--ai);font-size:30px;line-height:1.85"><span class="s-ai" style="margin-right:10px">AI</span>Pražská má ${pill("3")} pruhy, rychlostní limit ${pill("50")} km/h a model tu počítá s přibližně ${pill("19 000")} vozidly za všední den. V okolí 25 m je evidováno ${pill("6")} nehod.</div>
+      <svg class="wires"><path class="ai" d="M696 125 C750 125 750 206 801 206"/><path class="ai" d="M696 181 C750 181 750 290 801 290"/><path class="ai" d="M696 237 C750 237 750 375 801 375"/><path class="ai" d="M696 292 C750 292 750 457 801 457"/></svg>
+      <div class="s-card" style="left:800px;top:120px;width:424px;padding:18px 24px"><p style="font-weight:700;font-size:22px;margin-bottom:6px">Podklady</p>
+        ${[["počet pruhů", "3", "OpenStreetMap"], ["rychlostní limit", "50 km/h", "OpenStreetMap"], ["auta za pracovní den", "19 000", "model dopravy"], ["nehody do 25 m", "6", "Policie ČR"]].map((r) => `<div class="pn-row" style="padding:14px 0"><span class="l" style="font-size:20px;color:var(--ink)">${r[0]}<br><small class="s-muted" style="font-size:16px">${r[2]}</small></span><span class="v" style="font-size:26px">${r[1]}</span><b style="color:var(--ok);font-size:26px">✓</b></div>`).join("")}</div>` },
+  { code: "A3", name: "Co AI přečetla předem", note: "The two one-off jobs, shown as what went in and what came out. People's notes from the perception maps fall into reasons a person approved and land on their streets. A street profile is written from a sheet of numbers and a point with a number not on the sheet is struck out. Costs are on the slide.",
+    frame: map("cityV") + `<div class="notecard" style="left:56px;top:60px;transform:rotate(-2deg)">„Málo osvětlená trasa.“</div><div class="notecard" style="left:90px;top:136px;transform:rotate(1.5deg)">„Ponuře vypadající podchod.“</div><div class="notecard" style="left:50px;top:212px;transform:rotate(-1deg)">„Kolem večerky se schází opilí lidé.“</div>
+      <svg class="wires"><path class="ai" d="M400 170 C470 170 470 170 530 170"/></svg>
+      <div class="s-card" style="left:530px;top:52px;width:694px;padding:22px 26px"><p style="font-weight:900;font-size:34px;line-height:1.1">AI roztřídila 10 445 poznámek lidí do důvodů</p><p class="s-muted s-small" style="margin:4px 0 14px">důvody schválil člověk, jednorázově za 6,67 USD</p><div style="display:flex;flex-wrap:wrap;gap:10px"><span class="rchip">osvětlení a tma</span><span class="rchip">podchody a skrytá místa</span><span class="rchip">alkohol a drogy</span><span class="rchip">lidé bez domova</span><span class="rchip">provoz a chování řidičů</span></div></div>
+      <div class="s-card" style="left:56px;top:330px;width:500px;padding:18px 24px"><p style="font-weight:700;font-size:22px">List čísel o ulici</p><div class="code" style="border-color:var(--border);margin-top:8px">délka            690 m
+lampy na 100 m   0,1   (město 9,8)
+aut za den       500
+hluk             47 dB
+nehody od 2023   0</div></div>
+      <svg class="wires"><path class="ai" d="M556 470 C590 470 590 470 620 470"/></svg>
+      <div class="s-card" style="left:620px;top:330px;width:604px;padding:18px 24px;border:2.5px solid var(--ai)"><p style="font-weight:900;font-size:30px;line-height:1.1">1 111 profilů ulic</p><p style="font-size:21px;line-height:1.4;margin-top:8px">Na 690 m skoro nejsou lampy, jen ${pill("0,1")} na 100 m proti ${pill("9,8")} ve městě, a noční bezpečí proto končí u průměru.</p><p class="strike" style="font-size:21px;margin-top:6px">bod s číslem, které v listu není</p><p class="s-muted" style="font-size:18px;margin-top:6px">48,51 USD za všechny běhy</p></div>` },
+  { code: "A4", name: "Rozhovor naživo", note: "A scripted session in the app's own window, played by an animated cursor: the planner types Zavři Pražskou, the answer arrives with a checked number, the closure is drawn dashed in violet as a draft, and nothing is computed until Potvrdit. This is the complex interaction animation you asked for, and it can end by handing over to the video.",
+    frame: map("prazska") + chat("right:44px;top:40px;bottom:40px;width:540px", { topic: "Pražská", q: "Zavři Pražskou", a: `Pražská má na nejrušnějším úseku podle modelu ${pill("19 000 aut")} za pracovní den a spravuje ji SSOK (Olomoucký kraj).`, extra: `<div class="s-draft"><strong>Návrh scénáře</strong><span>Pražská, úplně uzavřená v běžný pracovní den. Na mapě je zatím jen náhled, objížďky spočítám po potvrzení.</span><div style="display:flex;gap:10px"><span class="s-btn s-btn--ai">Potvrdit a spočítat</span><span class="s-btn">Upravit</span></div></div>` }) + `<div class="s-chip" style="left:40px;top:40px"><span style="width:34px;border-top:5px dashed var(--ai)"></span>návrh od AI, čeká na potvrzení</div>` },
+];
+
+
+/* ================= M: the map behind the words ================= */
+const mcard = `<div class="s-card" style="left:56px;top:150px;width:560px"><h2 class="s-h2" style="margin:0;font-size:48px">Wolkerova, 30 000 aut za pracovní den</h2><p class="s-muted" style="margin-top:10px">V říjnu 2026 byla šest dní zavřená.</p></div>`;
+const MM = [
+  { code: "M1", name: "Plné barvy", note: "The map exactly as the app shows it: every street in its perception colour, width by traffic, today's closures marked.", frame: map("city") + mcard },
+  { code: "M2", name: "Ztlumená", note: "The same map under a paper veil. Words and cards lead, the city stays as a place you recognise. Colour returns in full when the map is the subject.", frame: map("cityV") + mcard },
+  { code: "M3", name: "Jen to, o čem je řeč", note: "Streets keep their width but lose their colour. Only the street or layer the speaker is talking about is in colour and outlined, as a selection is in the app.", frame: map("one") + mcard },
+  { code: "M4", name: "Provoz v čase", note: "The replay look of the app: streets on the violet ramp by cars an hour, cars as moving dots. In the deck the dots would really move.", frame: map("flow") + mcard },
+];
+
+/* ================= V and F: the video ================= */
+const V = [
+  { code: "V1", name: "Jeden blok uprostřed", note: "About 85 s in one piece after the data. The talk before it sets up what to watch for.", steps: [["tym", 90, "Výklad"], ["video", 85, "Video"], ["tym", 90, "Výklad"]] },
+  { code: "V2", name: "Tichá smyčka pod titulkem", note: "Twelve silent seconds of the map alive behind the title, the full video later. The first thing the hall sees is the product moving.", steps: [["video", 12, "smyčka"], ["tym", 90, "Výklad"], ["video", 80, "Video"], ["tym", 85, "Výklad"]] },
+  { code: "V3", name: "Dva kratší klipy", note: "The map and a closure in one clip, the conversation with AI in another, each placed where the talk reaches it. Costs a little time in the two hand-overs.", steps: [["tym", 70, "Výklad"], ["video", 50, "Mapa a uzavírka"], ["tym", 50, "Výklad"], ["video", 35, "Rozhovor"], ["tym", 60, "Výklad"]] },
+];
+const F = [
+  { code: "F1", name: "Přes celé plátno", note: "The recording fills the whole slide.",
+    frame: map("city") + `<div class="vid" style="inset:0"><span class="play"></span></div>` },
+  { code: "F2", name: "V okně s řádkem pod ním", note: "The recording sits in a framed card and one line under it says what to watch at that moment. The line changes with the video's chapters.",
+    frame: `<div class="frame-map" style="left:90px;top:36px;right:90px;bottom:104px">${map("city", "background-size:1100px 619px")}<div class="vid" style="inset:0"><span class="play"></span></div></div><p style="position:absolute;left:90px;right:90px;bottom:40px;font-size:28px;font-weight:600">Pražská je zavřená: oranžové ulice auta přebírají, modré se uvolní.</p>` },
+];
+
+/* ================= U: who it is for ================= */
+const U = [
+  { code: "U1", name: "Tři správci, jedna mapa", note: "The city's roads coloured by who looks after them, with what each of the three gets from the tool: the extra truck kilometres a closure sends onto their roads. In this mock the colours go by road class, the real slide uses the administrator field.",
+    frame: map("adm") + `<div class="s-card" style="left:48px;top:44px;width:520px;padding:22px 28px"><h2 class="s-h2" style="font-size:38px">Komu to slouží</h2>
+      <div class="pn-row"><span class="lg-dot" style="background:var(--s4);flex:none;width:16px;height:16px"></span><span class="l" style="color:var(--ink);font-size:22px"><b>ŘSD</b><br><small class="s-muted" style="font-size:18px">dálnice a silnice I. třídy</small></span></div>
+      <div class="pn-row"><span class="lg-dot" style="background:var(--s0);flex:none;width:16px;height:16px"></span><span class="l" style="color:var(--ink);font-size:22px"><b>Olomoucký kraj, SSOK</b><br><small class="s-muted" style="font-size:18px">silnice II. a III. třídy</small></span></div>
+      <div class="pn-row"><span class="lg-dot" style="background:var(--s2);flex:none;width:16px;height:16px"></span><span class="l" style="color:var(--ink);font-size:22px"><b>Město Olomouc</b><br><small class="s-muted" style="font-size:18px">místní ulice, odbor dopravy, plánování</small></span></div>
+      <p class="s-muted s-small" style="margin-top:12px">Po uzavírce každý vidí, kolik nákladních kilometrů mu přibude.</p></div>` },
+  { code: "U2", name: "Otázky lidí od stolu", note: "Each user is the question they would type into the ask field, with the start of the app's real answer under it.",
+    frame: map("cityV") + [["Odbor dopravy", "Zavři Pražskou", `Pražská má na nejrušnějším úseku ${pill("19 000 aut")} za pracovní den.`, 44], ["Plánování města", "Kde by zeleň pomohla nejvíc?", `Chládek se nejvíc zlepší tady: Křižíkova ${pill("+3,1 bodu")}, Dolní náměstí ${pill("+2,4 bodu")}.`, 262], ["Kraj, správa silnic", "Kdo spravuje Holickou?", `SSOK (Olomoucký kraj) ${pill("2 km")}, město Olomouc ${pill("0,5 km")}.`, 480]].map((r) => `<p class="s-eyebrow s-halo" style="position:absolute;left:56px;top:${r[3]}px">${r[0]}</p><div class="s-ask" style="position:absolute;left:56px;top:${r[3] + 34}px;width:560px;font-size:23px"><span class="s-ai">AI</span><span class="txt">${r[1]}</span><span class="s-send" style="width:40px;height:40px">↑</span></div><div class="s-card" style="left:650px;top:${r[3] + 22}px;width:574px;padding:16px 22px;font-size:22px;line-height:1.7">${r[2]}</div>`).join("") },
+  { code: "U3", name: "Jiné město", note: "What another city needs to run the same thing, as the source list with Olomouc's entries swapped for the general ones. Shows the tool outlives the weekend because everything in it is open data.",
+    frame: map("lay1") + `<div class="s-card" style="left:56px;top:48px;width:600px"><h2 class="s-h2" style="font-size:38px">Co potřebuje jiné město</h2><div class="src">${[["Silniční síť", "OpenStreetMap, má ji každé město", 1], ["Sčítání dopravy ŘSD", "celá republika, rok 2025", 1], ["Vlastní čidla nebo sčítače", "čím víc, tím přesnější model", 1], ["Pocitová mapa", "sbírá ji město od svých obyvatel", 1], ["Lampy, chodníky, budovy", "vrstvy z městského GIS", 0]].map((s) => `<div class="src-row${s[2] ? " on" : ""}"><i></i><span><b>${s[0]}</b><small>${s[1]}</small></span></div>`).join("")}</div></div>` },
+];
+
+/* ================= board ================= */
+const GROUPS = [
+  { id: "K", title: "Composition of a slide", multi: false, why: "How a slide is laid out. All six use the same parts of the app, they differ in how much of the slide the map keeps and where the words stand. Each row shows the title, the data slide and the AI slide.", cols: "", items: K, kind: "frames" },
+  { id: "T", title: "Voice of the headings", multi: false, why: "The same slide in five heading styles, with the real words and numbers.", cols: "c3", items: T, kind: "frame" },
+  { id: "M", title: "The map behind the words", multi: false, why: "The map is on almost every slide. How loud it is when it is the background and not the subject.", cols: "c2", items: MM, kind: "frame" },
+  { id: "P", title: "Showing progress and time", multi: false, why: "Five minutes is a hard limit. Whether the slides help keep it, and with which piece of the app.", cols: "c4", items: PR, kind: "frame" },
+  { id: "S", title: "Structure of the talk", multi: false, why: "Ten orders for the same material, drawn to scale against the five minutes. S7 to S10 are the remade ones: they open with a question that is no sore spot for the city or the region. Colours are the organisers' required items, so a missing one would show. Every option covers all of them and leaves spare time.", cols: "", items: S, kind: "timeline" },
+  { id: "D", title: "The data slide", multi: true, why: "The one slide that may hold a lot. <b>More than one can be picked</b>: D1 and D2 work as two steps of one slide, for example.", cols: "c2", items: D, kind: "frame" },
+  { id: "A", title: "The AI animation", multi: true, why: "How the slide shows what the language model does and what it does not. <b>More than one can be picked</b> and played in sequence.", cols: "c2", items: A, kind: "frame" },
+  { id: "V", title: "Where the video goes", multi: false, why: "Placement of the screen recording inside the five minutes.", cols: "c3", items: V, kind: "timeline" },
+  { id: "F", title: "Frame of the video", multi: false, why: "How the recording sits on its slide.", cols: "c2", items: F, kind: "frame" },
+  { id: "U", title: "Who it is for", multi: true, why: "The usability slide. <b>More than one can be picked.</b>", cols: "c3", items: U, kind: "frame" },
+];
+const picked = {};
+const board = document.getElementById("board"), toc = document.getElementById("toc");
+function cz(root) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const re = /(^|[\s(„])([ksvzouaiKSVZOUAI])\s+(?=\S)/g;
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (re.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(re, "$1$2 "); }
+function build() {
+  let keys = "";
+  for (const c of Object.values(CAT)) keys += `<span><i style="background:${c[1]}"></i>${c[0]}</span>`;
+  for (const g of GROUPS) {
+    toc.insertAdjacentHTML("beforeend", `<a href="#g${g.id}"><span class="shield">${g.id}</span>${g.title}</a>`);
+    const body = g.items.map((it) => {
+      let inner = "";
+      if (g.kind === "frames") inner = `<div class="frames">${it.frames.map((f) => sl(f, it.cls || "")).join("")}</div><p class="pro">${it.pro}</p>`;
+      else if (g.kind === "frame") inner = `<div class="frames one">${sl(it.frame, it.cls || "")}</div>`;
+      else inner = timeline(it.steps) + (g.id === "S" ? `<div class="tl-steps">${it.steps.map((s, i) => `<span>${i + 1}. <b>${s[2]}</b></span>`).join("")}</div>` : "");
+      return `<article class="opt" data-g="${g.id}" data-code="${it.code}"><div class="opt-head"><span class="shield">${it.code}</span><strong>${it.name}</strong><span class="note">${it.note}</span><button type="button" class="pick">Vybrat</button></div>${inner}</article>`;
+    }).join("");
+    board.insertAdjacentHTML("beforeend", `<section class="grp" id="g${g.id}"><h2><span class="shield">${g.id}</span>${g.title}</h2><p class="why">${g.why}</p>${g.kind === "timeline" && g.id === "S" ? `<div class="keyrow">${keys}</div>` : ""}<div class="opts ${g.cols}">${body}</div></section>`);
+  }
+  document.querySelectorAll(".sl").forEach(cz);
+}
+function paintMaps(root = document) {
+  root.querySelectorAll("[data-map]").forEach((el) => { el.style.backgroundImage = `url(${mapURL(el.dataset.map)})`; });
+}
+const ro = new ResizeObserver((es) => { for (const e of es) { const s = e.target.querySelector(".sl"); if (s) s.style.setProperty("--k", e.contentRect.width / 1280); } });
+function summary() {
+  const parts = GROUPS.map((g) => (picked[g.id] && picked[g.id].length ? picked[g.id].join("+") : null)).filter(Boolean);
+  document.getElementById("sum").innerHTML = parts.length ? `Výběr: ${parts.join(", ")}` : `<span>Nothing picked yet. Pick one or more per group, then copy.</span>`;
+  return parts.length ? `Výběr: ${parts.join(", ")}` : "";
+}
+board.addEventListener("click", (e) => {
+  const btn = e.target.closest(".pick");
+  if (btn) { const opt = btn.closest(".opt"), g = GROUPS.find((x) => x.id === opt.dataset.g), code = opt.dataset.code;
+    const cur = picked[g.id] || (picked[g.id] = []);
+    if (cur.includes(code)) cur.splice(cur.indexOf(code), 1); else { if (!g.multi) cur.length = 0; cur.push(code); cur.sort(); }
+    document.querySelectorAll(`.opt[data-g="${g.id}"]`).forEach((o) => { const on = cur.includes(o.dataset.code); o.classList.toggle("on", on); o.querySelector(".pick").textContent = on ? "Vybráno ✓" : "Vybrat"; });
+    summary(); return; }
+  const fr = e.target.closest(".fr");
+  if (fr) { const lb = document.getElementById("lb"); lb.innerHTML = ""; const c = fr.cloneNode(true); lb.appendChild(c); lb.classList.add("on");
+    requestAnimationFrame(() => c.querySelector(".sl").style.setProperty("--k", c.clientWidth / 1280)); }
+});
+document.getElementById("lb").addEventListener("click", (e) => e.currentTarget.classList.remove("on"));
+addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("lb").classList.remove("on"); });
+document.getElementById("clear").addEventListener("click", () => { for (const k in picked) picked[k] = []; document.querySelectorAll(".opt.on").forEach((o) => { o.classList.remove("on"); o.querySelector(".pick").textContent = "Vybrat"; }); summary(); });
+document.getElementById("copy").addEventListener("click", async (e) => { const t = summary(); if (!t) return;
+  try { await navigator.clipboard.writeText(t); e.target.textContent = "Copied"; }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(document.getElementById("sum")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected, press Ctrl+C"; }
+  setTimeout(() => (e.target.textContent = "Copy selection"), 2200); });
+
+/* D1 plays its steps */
+function playD1() {
+  const root = document.getElementById("d1"); if (!root) return;
+  const steps = [["lay1", 1], ["lay2", 3], ["lay3", 4], ["lay4", 5], ["city", 6]]; let i = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) i = 2;
+  const show = () => { const [k, on] = steps[i]; root.querySelector(".map").style.backgroundImage = `url(${mapURL(k)})`;
+    root.querySelectorAll(".src-row").forEach((r, j) => r.classList.toggle("on", j < on)); };
+  show();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { i = (i + 1) % steps.length; show(); }, 1500);
+}
+
+build(); summary();
+document.querySelectorAll(".fr").forEach((f) => ro.observe(f));
+const fonts = document.fonts ? Promise.race([Promise.all([document.fonts.load('600 17px "Source Sans 3"'), document.fonts.load('900 40px "Source Sans 3"')]), new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
+fonts.then(() => { paintMaps(); playD1(); });
+</script>
+</body>
+</html>

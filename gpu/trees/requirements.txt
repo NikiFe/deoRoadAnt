@@ -1,0 +1,5 @@
+# GPU PyTorch first (see README): torch-directml, or AMD's ROCm build of torch and torchvision
+deepforest>=2.1
+requests
+pillow
+numpy

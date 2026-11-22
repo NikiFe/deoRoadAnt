@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11 -10 132 132">
+  <!-- the NIL logo (src/components/Header.tsx), in the app's light and dark colours -->
+  <style>
+    .mark { stroke: #15181c; }
+    .dot { fill: #1f5fa8; }
+    @media (prefers-color-scheme: dark) {
+      .mark { stroke: #e8eaed; }
+      .dot { fill: #6ea8f0; }
+    }
+  </style>
+  <g transform="translate(24 0) skewX(-12)">
+    <path class="mark" d="M0,100 V58 A18,18 0 0 1 36,58 V100 A12,12 0 0 0 60,100 V46 V100 A12,12 0 0 0 84,100 V0" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <circle class="dot" cx="60" cy="24" r="9.5" />
+  </g>
+</svg>

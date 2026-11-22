@@ -1,0 +1,35 @@
+{
+  "duration": 80.2,
+  "chapters": [
+    {
+      "t": 0.0,
+      "title": "Mapa celého města",
+      "say": "Šířka čáry jsou auta za pracovní den a barva říká, jak se lidem v ulici žije, celkově, v noci, v horku a v hluku."
+    },
+    {
+      "t": 8.8,
+      "title": "Jedna ulice zblízka",
+      "say": "Každá ulice má svůj panel s provozem, pěti skóre a profilem a když přidám zeleň, skóre se hned přepočítá."
+    },
+    {
+      "t": 24.4,
+      "title": "Otázka na zeleň",
+      "say": "Zeptám se vlastními slovy, kde by zeleň pomohla nejvíc, a dostanu pět ulic s čísly ověřenými proti datům."
+    },
+    {
+      "t": 34.8,
+      "title": "Uzavírka Pražské",
+      "say": "Napíšu Zavři Pražskou, návrh se nakreslí čárkovaně a po potvrzení simulace ukáže, kam se auta přesunou a komu přibudou nákladní kilometry."
+    },
+    {
+      "t": 57.7,
+      "title": "Provoz v čase",
+      "say": "Záznam z čidel přehraje poslední měsíc hodinu po hodině, auta jezdí jako tečky a čidla hlásí, kde je provoz jiný než obvykle."
+    },
+    {
+      "t": 72.0,
+      "title": "Zpět na mapu",
+      "say": "Všechno to stojí na jedné mapě Olomouce a na veřejných datech."
+    }
+  ]
+}

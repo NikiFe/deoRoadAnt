@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deoRoadAnt, tým NIL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-10 -10 130 132%27%3E%3Cg transform=%27translate(24 0) skewX(-12)%27%3E%3Cpath d=%27M0,100 V58 A18,18 0 0 1 36,58 V100 A12,12 0 0 0 60,100 V46 V100 A12,12 0 0 0 84,100 V0%27 fill=%27none%27 stroke=%27%2315181c%27 stroke-width=%2712%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%2760%27 cy=%2724%27 r=%279%27 fill=%27%231f5fa8%27/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<!--
+  deoRoadAnt, prezentace týmu NIL (Jan Holub, Nicolas Zelenda), Hackathon Olomouckého kraje 2026.
+  Ovládání: šipka vpravo, mezerník nebo kliknutí = další krok, šipka vlevo = zpět, F = celá obrazovka,
+  T = odpočet pěti minut, klávesy 1 až 6 = části v hlavičce. Na snímku s videem mezerník video zastaví a pustí.
+  Video patří do media/demo.mp4, tichá smyčka pod titulkem do media/smycka.mp4.
+-->
+<div id="fit"><div id="stage">
+  <canvas id="map"></canvas>
+  <video id="loop" muted loop playsinline preload="auto"></video>
+  <canvas id="fx"></canvas>
+
+  <header class="s-top" id="top">
+    <span data-logo="40"></span><span class="nm">deoRoadAnt</span>
+    <nav class="s-seg" id="seg" aria-label="Části prezentace"></nav>
+    <span class="s-clock" id="clock"></span>
+  </header>
+
+  <!-- titul -->
+  <section class="slide" id="s-titul">
+    <div class="s-card a" style="left:56px;top:176px;width:640px">
+      <div class="s-brand"><span data-logo="92"></span><h1 class="s-h1">deoRoadAnt</h1></div>
+      <p class="s-sub" style="margin-top:20px">Kolik aut ulicí jezdí a jak se v ní lidem žije. A co se stane, když se něco změní.</p>
+      <p style="margin-top:22px;font-weight:700">Tým NIL</p>
+      <p>Jan Holub, Nicolas Zelenda</p>
+      <p class="s-muted s-small" style="margin-top:6px">Hackathon Olomouckého kraje 2026</p>
+    </div>
+  </section>
+
+  <!-- otázka -->
+  <section class="slide" id="s-otazka">
+    <div class="s-card a" id="q-card" style="left:56px;top:96px;width:600px">
+      <p class="s-head" id="q-head">Kolik aut projede vaší ulicí? A jak se v ní lidem žije?</p>
+      <p class="s-muted" id="q-sub">Město i kraj k tomu mají hodně dat: čidla, sčítání dopravy, pocitové mapy. Zkusili jsme je dát dohromady.</p>
+    </div>
+    <div class="s-card a" id="q-search" style="left:56px;top:306px;width:600px;padding:16px 20px">
+      <label class="s-field"><input id="q-in" list="street-names" placeholder="Hledat ulici" autocomplete="off" spellcheck="false" aria-label="Hledat ulici"></label>
+    </div>
+    <div class="s-card a" id="q-street" style="left:56px;top:412px;width:600px;padding:20px 26px"></div>
+  </section>
+
+  <!-- mapa -->
+  <section class="slide" id="s-mapa">
+    <div class="s-card a" id="m-card" style="left:56px;top:96px;width:560px">
+      <p class="s-head">Šířka čáry jsou auta, barva je pocit</p>
+      <p class="s-muted" id="m-sub">Modré ulice jsou lidem příjemné, červené ne. Odhad máme pro všech 13 290 úseků ulic.</p>
+      <div class="s-seg a" id="m-seg" style="margin-top:16px;display:inline-flex" role="group" aria-label="Vrstva vnímání">
+        <button type="button" class="on">Celkově</button><button type="button">V noci</button><button type="button">Horko</button><button type="button">Hluk</button>
+      </div>
+    </div>
+    <div class="s-card s-legend a" id="m-leg" style="left:56px;bottom:36px">
+      <span class="lg-i"><b id="m-lname">Celkově:</b> <span id="m-low">příjemná</span> <span class="lg-scale"><i style="background:var(--s0)"></i><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i><i style="background:var(--s4)"></i></span> <span id="m-high">nepříjemná</span></span>
+      <span class="lg-i"><span class="lg-w"><i style="height:3px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i></span> aut za pracovní den: do 6, 12, 20 tisíc a víc</span>
+      <span class="lg-i"><span class="lg-ring"></span> uzavřená</span>
+    </div>
+  </section>
+
+  <!-- data -->
+  <section class="slide" id="s-data">
+    <p class="s-head s-halo a" id="d-h" style="position:absolute;left:56px;top:92px">Z čeho mapa vzniká</p>
+    <div class="stack" id="d-stack"></div>
+    <div class="s-card a left" id="d-list" style="left:56px;top:92px;width:600px">
+      <p class="s-head">Z čeho mapa vzniká</p>
+      <div class="src">
+        <div class="src-row"><i></i><span><b>Silniční síť</b><small>OpenStreetMap</small></span><em class="tg tg-n">síť</em></div>
+        <div class="src-row"><i></i><span><b>Auta: čidla a sčítání</b><small>senzorická síť města (detektory, sčítače CITIQ), Telraam, sčítání ŘSD 2025</small></span><em class="tg tg-d">model dopravy</em></div>
+        <div class="src-row"><i></i><span><b>Pocity lidí, přes 30 000 značek</b><small>pocitové mapy města Olomouce, 2015 až 2025</small></span><em class="tg tg-v">model vnímání</em></div>
+        <div class="src-row"><i></i><span><b>Okolí ulice</b><small>lampy, chodníky a budovy z vrstev města, Datový portál Olomouckého kraje, koruny stromů, nehody</small></span><em class="tg tg-v">model vnímání</em></div>
+        <div class="src-row"><i></i><span><b>Uzavírky a události</b><small>město Olomouc, NDIC od roku 2022</small></span><em class="tg tg-s">simulace</em></div>
+      </div>
+      <div class="a grow" id="d-foot"><p style="margin-top:12px;font-weight:700">Modely z toho spočítají šířku a barvu každé ulice.</p></div>
+    </div>
+    <div class="s-card s-legend a" id="d-leg" style="right:36px;bottom:36px"></div>
+  </section>
+
+  <!-- schéma -->
+  <section class="slide" id="s-schema"></section>
+
+  <!-- ověření -->
+  <section class="slide" id="s-over">
+    <div id="o-bars" class="a" style="transform:none"></div>
+    <div class="s-card a" id="o-card" style="left:56px;top:96px;width:570px">
+      <p class="s-head">Kontrola na skutečné opravě</p>
+      <p class="s-muted s-small">Wolkerova, oprava křížení železnice a tramvaje, 22. až 27. 10. 2026</p>
+      <div class="stats">
+        <div><div class="big">+15,4 %</div><div class="cap">aut naměřila čidla na nejbližší křižovatce</div></div>
+        <div><div class="big">+21,4 %</div><div class="cap">tam čekala simulace</div></div>
+      </div>
+      <p style="margin-top:14px">Směr změny seděl na 7 z 11 křižovatek, kde se provoz jasně změnil.</p>
+    </div>
+    <div class="s-card a" id="o-models" style="left:56px;top:452px;width:570px;padding:14px 30px 16px">
+      <div class="row" style="border-top:none"><span class="v">18 %</span><span class="l">Model dopravy<small>typická odchylka od sčítání ŘSD</small></span></div>
+      <div class="row"><span class="v">13 bodů</span><span class="l">Model vnímání<small>průměrná chyba ze 100, ve čtvrtích, které neviděl</small></span></div>
+      <p class="s-muted" style="font-size:18px;margin-top:6px">Řidiče, kteří se oblasti vyhnou už z dálky, simulace nepočítá.</p>
+    </div>
+    <div class="s-card s-legend a" id="o-leg" style="right:36px;bottom:36px">
+      <span class="lg-i"><span class="lg-bar"></span> naměřila čidla</span><span class="lg-i"><span class="lg-bar sim"></span> čekala simulace</span><span class="lg-i"><span class="lg-dot" style="background:var(--usual);width:9px;height:9px"></span> beze změny</span>
+    </div>
+  </section>
+
+  <!-- ukázka -->
+  <section class="slide" id="s-video">
+    <video id="demo" muted playsinline preload="metadata"></video>
+    <div class="s-card" id="v-missing" hidden style="left:340px;top:230px;width:600px">
+      <p class="s-head">Sem přijde nahrávka aplikace</p>
+      <p class="s-muted">Soubor media/demo.mp4 zatím chybí.</p>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section class="slide" id="s-ai">
+    <div class="scene" id="ai-chat">
+      <div class="s-chip a" id="ai-chip" style="left:36px;top:92px"><span style="width:34px;border-top:5px dashed var(--ai)"></span>návrh od AI, čeká na potvrzení</div>
+      <div class="s-card s-legend a" id="ai-leg" style="left:36px;bottom:36px">
+        <span class="lg-i"><b>Dopad scénáře:</b> <span class="lg-line" style="background:var(--less)"></span> méně aut</span><span class="lg-i"><span class="lg-line" style="background:var(--more)"></span> více aut</span><span class="lg-i"><span class="lg-line lg-closed"></span> uzavřená</span>
+      </div>
+      <div class="s-chat" style="right:36px;top:88px;bottom:30px;width:548px">
+        <div class="s-chat-head"><span class="s-ai">AI</span><strong>Rozhovor</strong><span class="s-topic a" id="ai-topic">Pražská</span></div>
+        <div class="s-chat-body" id="ai-body"></div>
+        <div class="s-chat-foot"><span class="s-input" id="ai-input"></span><span class="s-send" id="ai-send">↑</span></div>
+      </div>
+      <svg class="cursor" id="ai-cursor" viewBox="0 0 30 30"><path d="M4 2 L4 24 L10 18.5 L14.5 28 L18.5 26 L14 17 L22 17 Z" fill="#15181c" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="scene" id="ai-paths">
+      <div class="s-ask a" id="p-q1" style="position:absolute;left:56px;top:92px;width:560px"><span class="s-ai">AI</span><span class="txt">Kolik aut jezdí po Wolkerově?</span><span class="s-send" style="width:40px;height:40px">↑</span></div>
+      <div class="s-ask a" id="p-q2" style="position:absolute;right:56px;top:92px;width:560px"><span class="s-ai">AI</span><span class="txt">Je Pražská vhodná pro cyklisty?</span><span class="s-send" style="width:40px;height:40px">↑</span></div>
+      <svg class="wires" id="p-w"><path d="M336 158 L336 196"/><path class="ai" d="M944 158 L944 196"/></svg>
+      <div class="lane rules a" id="p-l1" style="left:56px;top:196px;width:560px;height:470px">
+        <h4>Otázku poznal pevný postup</h4>
+        <p class="s-muted">Odpověď spočítají modely z dat. Jazykový model se nevolá.</p>
+        <p class="s-aitext a" id="p-a1" style="font-size:27px">Podle modelu tu jezdí <span class="s-pill">30 000 aut&nbsp;✓</span> za pracovní den v obou směrech, celostátní sčítání 2025 tu naměřilo <span class="s-pill">30 448&nbsp;✓</span> vozidel. Nákladní auta tvoří <span class="s-pill">6 %&nbsp;✓</span>.</p>
+        <p class="s-engine" style="margin-top:auto">Spočítaly modely strojového učení z dat, bez jazykového modelu</p>
+      </div>
+      <div class="lane llm a" id="p-l2" style="right:56px;top:196px;width:560px;height:470px">
+        <h4>Tu nepoznal žádný</h4>
+        <p style="color:var(--ai-text)">Jazykový model dostane otázku a list čísel, která smí použít.</p>
+        <div class="code a" id="p-code">pruhy                 3        <span class="ok">✓</span>
+rychlostní limit      50 km/h  <span class="ok">✓</span>
+aut za pracovní den   19 000   <span class="ok">✓</span>
+nehody do 25 m        6        <span class="ok">✓</span></div>
+        <p class="s-aitext a" id="p-a2" style="font-size:25px">Pražská má <span class="s-pill">3&nbsp;✓</span> pruhy, rychlostní limit <span class="s-pill">50&nbsp;✓</span> km/h a model tu počítá s přibližně <span class="s-pill">19 000&nbsp;✓</span> vozidly za pracovní den.</p>
+        <p class="s-engine" style="margin-top:auto">Formuloval jazykový model, čísla ověřena proti datům</p>
+      </div>
+    </div>
+
+    <div class="scene" id="ai-check">
+      <svg class="wires" id="c-w"></svg>
+      <div class="s-card a" id="c-ans" style="left:56px;top:120px;width:650px;border:2.5px solid var(--ai);font-size:30px;line-height:1.85">
+        <span class="s-ai" style="margin-right:10px">AI</span>Pražská má <span class="s-pill" id="c-p0">3&nbsp;✓</span> pruhy, rychlostní limit <span class="s-pill" id="c-p1">50&nbsp;✓</span> km/h a model tu počítá s přibližně <span class="s-pill" id="c-p2">19 000&nbsp;✓</span> vozidly za pracovní den. V okolí 25 m je evidováno <span class="s-pill" id="c-p3">6&nbsp;✓</span> nehod.
+      </div>
+      <div class="s-card a" id="c-src" style="left:806px;top:150px;width:424px;padding:18px 24px">
+        <p style="font-weight:700;font-size:22px;margin-bottom:6px">Podklady</p>
+        <div class="row" id="c-r0" style="padding:14px 0"><span class="l">počet pruhů<small>OpenStreetMap</small></span><span class="v">3</span><b class="tick">✓</b></div>
+        <div class="row" id="c-r1" style="padding:14px 0"><span class="l">rychlostní limit<small>OpenStreetMap</small></span><span class="v">50 km/h</span><b class="tick">✓</b></div>
+        <div class="row" id="c-r2" style="padding:14px 0"><span class="l">auta za pracovní den<small>model dopravy</small></span><span class="v">19 000</span><b class="tick">✓</b></div>
+        <div class="row" id="c-r3" style="padding:14px 0"><span class="l">nehody do 25 m<small>Policie ČR</small></span><span class="v">6</span><b class="tick">✓</b></div>
+      </div>
+      <p class="s-card a" id="c-note" style="left:56px;top:520px;width:650px;font-size:22px;padding:16px 24px">Číslo, které v podkladech není, fajfku nedostane a odpověď na to upozorní.</p>
+    </div>
+
+    <div class="scene" id="ai-batch">
+      <div class="notecard a pop" style="left:56px;top:104px;rotate:-2deg">„Málo osvětlená trasa.“</div>
+      <div class="notecard a pop" style="left:90px;top:178px;rotate:1.5deg">„Ponuře vypadající podchod.“</div>
+      <div class="notecard a pop" style="left:50px;top:252px;rotate:-1deg">„Sevřená ulička s ostrým rohem, za který není vidět.“</div>
+      <svg class="wires" id="b-w"><path class="ai" d="M400 214 L530 214"/><path class="ai" d="M556 520 L620 520"/></svg>
+      <div class="s-card a" id="b-reasons" style="left:530px;top:96px;width:694px;padding:22px 26px">
+        <p class="s-head" style="margin:0">AI přečetla 10 445 poznámek z pocitových map</p>
+        <p class="s-muted s-small" style="margin:4px 0 14px">a roztřídila je podle důvodů, které schválil člověk. Jednorázově za 6,67 USD.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><span class="rchip a pop">osvětlení a tma</span><span class="rchip a pop">podchody a skrytá místa</span><span class="rchip a pop">přechody a křižovatky</span><span class="rchip a pop">provoz a chování řidičů</span></div>
+      </div>
+      <div class="s-card a" id="b-sheet" style="left:56px;top:384px;width:500px;padding:18px 24px">
+        <p style="font-weight:700;font-size:22px">List čísel o ulici</p>
+        <div class="code" style="border-color:var(--border);margin-top:8px">délka            690 m
+lampy na 100 m   0,1   (město 9,8)
+aut za den       500
+hluk             47 dB
+nehody od 2023   0</div>
+      </div>
+      <div class="s-card a" id="b-profile" style="left:620px;top:384px;width:604px;padding:18px 24px;border:2.5px solid var(--ai)">
+        <p class="s-head" style="margin:0">AI napsala profily 1 111 ulic</p>
+        <p style="font-size:21px;line-height:1.4;margin-top:8px">Na 690 m skoro nejsou lampy, jen <span class="s-pill">0,1&nbsp;✓</span> na 100 m proti <span class="s-pill">9,8&nbsp;✓</span> ve městě, a noční bezpečí proto končí u průměru.</p>
+        <p class="strike a" id="b-strike" style="font-size:21px;margin-top:6px">bod s číslem, které v listu není</p>
+        <p class="s-muted" style="font-size:18px;margin-top:6px">48,51 USD za všechny běhy</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- pro koho -->
+  <section class="slide" id="s-koho">
+    <div class="scene" id="u-1">
+      <div class="s-card a" id="u-card" style="left:56px;top:96px;width:580px">
+        <p class="s-head">Komu to slouží</p>
+        <div class="row" style="border-top:none"><span class="lg-dot" style="background:var(--s4)"></span><span class="l" style="font-size:23px"><b>ŘSD</b><small>dálnice a silnice I. třídy</small></span></div>
+        <div class="row"><span class="lg-dot" style="background:var(--s0)"></span><span class="l" style="font-size:23px"><b>Olomoucký kraj, SSOK</b><small>silnice II. a III. třídy</small></span></div>
+        <div class="row"><span class="lg-dot" style="background:var(--s2)"></span><span class="l" style="font-size:23px"><b>Město Olomouc</b><small>místní ulice, doprava a plánování města</small></span></div>
+        <div class="a grow" id="u-ex"><p style="margin-top:12px">Každému správci scénář spočítá, kolik nákladních kilometrů denně mu přibude nebo ubude.</p></div>
+      </div>
+    </div>
+    <div class="scene" id="u-2"></div>
+  </section>
+
+  <!-- závěr -->
+  <section class="slide" id="s-zaver">
+    <div class="s-card a" id="z-card" style="left:56px;top:84px;width:640px;padding:18px 30px">
+      <div class="s-brand"><span data-logo="52"></span><h1 class="s-h1" style="font-size:48px">deoRoadAnt</h1></div>
+      <p class="s-head" style="margin-top:10px">Děkujeme. Zeptejte se, třeba na svou ulici.</p>
+      <label class="s-field" style="margin-top:8px"><input id="z-in" list="street-names" placeholder="Hledat ulici" autocomplete="off" spellcheck="false" aria-label="Hledat ulici"></label>
+      <p style="margin-top:10px"><b>Tým NIL</b>, Jan Holub a Nicolas Zelenda</p>
+      <p class="lic" style="margin-top:8px">Data: OpenStreetMap (ODbL), portál senzorů Invipo (ODbL), CITIQ a Olomoucký kraj (CC0), Telraam (CC BY-NC), pocitové mapy města Olomouce (CC BY 4.0), vrstvy města Olomouce, ŘSD (CC BY-SA), mapa výšky stromů Meta a WRI (CC BY 4.0), Policie ČR, ČHMÚ (CC BY), DPMO.</p>
+    </div>
+    <div class="s-card a" id="z-street" style="left:56px;bottom:24px;width:640px;padding:14px 26px"></div>
+  </section>
+
+  <datalist id="street-names"></datalist>
+  <div id="scale"><span id="scale-bar"></span><span id="scale-txt"></span><span>data © přispěvatelé OpenStreetMap</span></div>
+  <div id="notes"></div>
+  <div id="help">→ další krok, ← zpět, F celá obrazovka, T odpočet, N poznámky</div>
+</div></div>
+
+<script src="data/mesto.js"></script>
+<script src="mapa.js"></script>
+<script src="verze.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
